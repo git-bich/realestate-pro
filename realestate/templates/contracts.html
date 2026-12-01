@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}Savdo Shartnomalari{% endblock %}
+{% block page_title %}Ko‘chmas Mulk Oldi-Sotdi Shartnomalari va Bitimlar{% endblock %}
+
+{% block content %}
+<div class="card-custom mb-4">
+  <div class="card-body">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <h6 class="fw-bold mb-1">
+          {% if current_role == 'agent' %}
+            <i class="fa-solid fa-id-card text-success me-1"></i> Mening Savdo Shartnomalarim Reestri
+          {% else %}
+            <i class="fa-solid fa-building-columns text-primary me-1"></i> Mulk Savdosi Shartnomalari Reestri (Barcha Agentlar)
+          {% endif %}
+        </h6>
+        <small class="text-muted">
+          {% if current_role == 'agent' %}
+            Siz ({{ session.user.full_name }}) tomonidan tuzilgan shartnomalar, to‘lov grafigi va qarzdorliklar
+          {% else %}
+            Kompaniyadagi barcha rasmiylashtirilgan bitimlar, to‘lov grafigi va agentlar faoliyati
+          {% endif %}
+        </small>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        {% if current_role in ['admin', 'manager'] %}
+        <a href="{{ url_for('export_contracts_csv') }}" class="btn btn-sm btn-outline-success">
+          <i class="fa-solid fa-file-excel me-1"></i> Excel (CSV) Eksport
+        </a>
+        {% endif %}
+        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addContractModal">
+          <i class="fa-solid fa-plus me-1"></i> Yangi Shartnoma Tuzish
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Contracts Table -->
+<div class="card-custom">
+  <div class="table-responsive">
+    <table class="table table-custom">
+      <thead>
+        <tr>
+          <th>Shartnoma №</th>
+          <th>Sana</th>
+          <th>Ko‘chmas mulk obyekti</th>
+          <th>Xaridor (Mijoz)</th>
+          <th>Mas’ul Rieltor</th>
+          <th>To‘lov Turi</th>
+          <th>Umumiy Summa</th>
+          <th>To‘langan / Qoldiq</th>
+          <th>Holati</th>
+          <th>Hujjat</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in contracts %}
+        <tr>
+          <td>
+            <strong class="text-primary">{{ c.contract_number }}</strong>
+          </td>
+          <td>{{ c.contract_date|date_format }}</td>
+          <td>
+            <div class="fw-semibold text-truncate" style="max-width: 170px;" title="{{ c.property_title }}">{{ c.property_title }}</div>
+            <small class="text-muted">{{ c.property_code }}</small>
+          </td>
+          <td>
+            <div class="fw-semibold">{{ c.client_name }}</div>
+            <small class="text-muted">{{ c.client_phone }}</small>
+          </td>
+          <td>
+            <span class="badge bg-light text-dark border">{{ c.agent_name }}</span>
+          </td>
+          <td>
+            {% if c.payment_type == 'full' %}
+              <span class="badge bg-success-subtle text-success border border-success-subtle">100% To‘lov</span>
+            {% elif c.payment_type == 'installment' %}
+              <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Bo‘lib to‘lash</span>
+            {% else %}
+              <span class="badge bg-info-subtle text-info border border-info-subtle">Ipoteka krediti</span>
+            {% endif %}
+          </td>
+          <td>
+            <strong class="text-dark">${{ c.total_amount|format_currency }}</strong>
+          </td>
+          <td>
+            <div class="text-success fw-semibold" style="font-size: 0.85rem;">+${{ c.total_paid|format_currency }}</div>
+            {% if c.remaining_amount > 0 %}
+            <div class="text-danger" style="font-size: 0.78rem;">Qoldiq: ${{ c.remaining_amount|format_currency }}</div>
+            {% else %}
+            <div class="text-muted" style="font-size: 0.75rem;">Qarzdorlik yo‘q</div>
+            {% endif %}
+          </td>
+          <td>
+            {% if c.status == 'completed' %}
+              <span class="badge badge-completed">To‘liq yopilgan</span>
+            {% elif c.status == 'active' %}
+              <span class="badge badge-active">Faol</span>
+            {% else %}
+              <span class="badge badge-cancelled">Bekor qilingan</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="btn-group btn-group-sm">
+              <a href="{{ url_for('print_contract', contract_id=c.id) }}" target="_blank" class="btn btn-outline-secondary" title="Shartnomani ko‘rish va chop etish">
+                <i class="fa-solid fa-print"></i>
+              </a>
+              {% if c.status == 'active' %}
+              <form action="{{ url_for('cancel_contract', contract_id=c.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Shartnomani bekor qilishni xohlaysizmi? Mulk yana sotuvga qaytariladi.');">
+                <button type="submit" class="btn btn-outline-danger" title="Bekor qilish">
+                  <i class="fa-solid fa-ban"></i>
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="10" class="text-center py-4 text-muted">Hozircha rasmiylashtirilgan shartnomalar yo‘q.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ADD CONTRACT MODAL -->
+<div class="modal fade" id="addContractModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form action="{{ url_for('add_contract') }}" method="POST">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold"><i class="fa-solid fa-file-signature me-2 text-primary"></i> Yangi Savdo Shartnomasini Rasmiylashtirish</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-12">
+              <label class="form-label fw-semibold">Sotilayotgan Ko‘chmas Mulk Obyekti (Sotuvdagi) *</label>
+              <select name="property_id" id="contract_property_select" class="form-select" onchange="updatePropertyPrice()" required>
+                <option value="">-- Obyektni tanlang --</option>
+                {% for p in available_properties %}
+                <option value="{{ p.id }}" data-price="{{ p.price_usd }}">{{ p.code }} — {{ p.title }} (${{ p.price_usd|format_currency }}) - {{ p.district }}</option>
+                {% endfor %}
+              </select>
+              {% if not available_properties %}
+              <small class="text-danger">Ayni paytda sotuvda bo‘sh obyektlar yo‘q. Avval mulk qo‘shing.</small>
+              {% endif %}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Xaridor (Mijoz) *</label>
+              <select name="client_id" class="form-select" required>
+                <option value="">-- Mijozni tanlang --</option>
+                {% for cl in clients %}
+                <option value="{{ cl.id }}">{{ cl.full_name }} ({{ cl.phone }})</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Mas’ul Rieltor (Savdo agenti) *</label>
+              <select name="agent_id" class="form-select" required>
+                {% for ag in agents %}
+                <option value="{{ ag.id }}" {% if current_role == 'agent' and ag.id == current_agent_id %}selected{% endif %}>
+                  {{ ag.full_name }} (Komissiya: {{ ag.commission_rate }}%)
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Shartnoma sanasi *</label>
+              <input type="date" name="contract_date" id="contract_date_input" class="form-control" required>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">To‘lov turi *</label>
+              <select name="payment_type" id="payment_type_select" class="form-select" onchange="calculateRemaining()" required>
+                <option value="full">100% To‘liq to‘lov</option>
+                <option value="installment">Bo‘lib to‘lash (Rassrochka)</option>
+                <option value="mortgage">Bank ipoteka krediti</option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Umumiy kelishilgan summa ($) *</label>
+              <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input type="number" step="100" name="total_amount" id="total_amount_input" class="form-control" placeholder="0" oninput="calculateRemaining()" required>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Dastlabki / Boshlang‘ich to‘lov ($)</label>
+              <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input type="number" step="100" name="initial_payment" id="initial_payment_input" class="form-control" value="0" oninput="calculateRemaining()">
+              </div>
+              <small class="text-muted">Kiritilgan boshlang‘ich to‘lov avtomatik to‘lovlar reestriga kvitansiya sifatida yoziladi.</small>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Qolgan qarzdorlik summasi ($)</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light">$</span>
+                <input type="text" id="remaining_amount_display" class="form-control bg-light fw-bold text-danger" value="0" readonly>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Qo‘shimcha shartlar / Izoh</label>
+              <textarea name="notes" class="form-control" rows="2" placeholder="To‘lov muddati, kalitlarni topshirish sanasi..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-file-circle-check me-1"></i> Shartnomani Rasmiylashtirish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Set today as default date
+  document.getElementById('contract_date_input').valueAsDate = new Date();
+
+  function updatePropertyPrice() {
+    const select = document.getElementById('contract_property_select');
+    const selectedOption = select.options[select.selectedIndex];
+    const price = selectedOption.getAttribute('data-price');
+    if (price) {
+      document.getElementById('total_amount_input').value = price;
+      // Default initial payment based on type
+      const payType = document.getElementById('payment_type_select').value;
+      if (payType === 'full') {
+        document.getElementById('initial_payment_input').value = price;
+      }
+      calculateRemaining();
+    }
+  }
+
+  function calculateRemaining() {
+    const total = parseFloat(document.getElementById('total_amount_input').value) || 0;
+    const payType = document.getElementById('payment_type_select').value;
+    let initialInput = document.getElementById('initial_payment_input');
+
+    if (payType === 'full' && (parseFloat(initialInput.value) === 0 || isNaN(parseFloat(initialInput.value)))) {
+      initialInput.value = total;
+    }
+
+    const initial = parseFloat(initialInput.value) || 0;
+    const remaining = Math.max(0, total - initial);
+    document.getElementById('remaining_amount_display').value = remaining.toLocaleString() + ' $';
+  }
+</script>
+{% endblock %}

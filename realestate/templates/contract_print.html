@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <title>Oldi-Sotdi Shartnomasi - {{ c.contract_number }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <style>
+    body {
+      background-color: #f1f5f9;
+      font-family: 'Times New Roman', Times, serif;
+      color: #111;
+      padding: 30px 0;
+    }
+    .contract-sheet {
+      background: #fff;
+      width: 210mm;
+      min-height: 297mm;
+      padding: 25mm 20mm;
+      margin: 0 auto;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      box-sizing: border-box;
+      line-height: 1.5;
+      font-size: 13.5pt;
+    }
+    .contract-title {
+      text-align: center;
+      font-weight: bold;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+      font-size: 15pt;
+    }
+    .contract-num {
+      text-align: center;
+      font-size: 13pt;
+      margin-bottom: 20px;
+    }
+    .clause-title {
+      font-weight: bold;
+      margin-top: 15px;
+      margin-bottom: 5px;
+    }
+    .action-bar {
+      width: 210mm;
+      margin: 0 auto 20px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    @page {
+      size: A4;
+      margin: 12mm;
+    }
+    @media print {
+      body {
+        background: none;
+        padding: 0;
+      }
+      .action-bar {
+        display: none !important;
+      }
+      .contract-sheet {
+        box-shadow: none;
+        margin: 0;
+        width: 100%;
+        padding: 10mm 12mm;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Action Bar (hidden when printing) -->
+  <div class="action-bar">
+    <a href="{{ url_for('contracts') }}" class="btn btn-outline-secondary">
+      <i class="fa-solid fa-arrow-left me-1"></i> Orqaga qaytish
+    </a>
+    <div>
+      <span class="me-3 text-muted">Hujjat holati: <strong>{{ c.status|upper }}</strong></span>
+      <button onclick="window.print()" class="btn btn-primary">
+        <i class="fa-solid fa-print me-1"></i> Chop etish (Print / PDF)
+      </button>
+    </div>
+  </div>
+
+  <!-- Document Sheet -->
+  <div class="contract-sheet">
+    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+      <div>
+        <h6 class="mb-0 fw-bold" style="font-family: Arial, sans-serif; color: #1e3a8a;">“REALESTATE PRO” MCHJ</h6>
+        <small style="font-family: Arial, sans-serif; font-size: 9pt; color: #64748b;">Ko‘chmas mulk savdosi va rieltorlik agentligi</small>
+      </div>
+      <div class="text-end" style="font-family: Arial, sans-serif; font-size: 9pt;">
+        <div>Toshkent sh., Amir Temur shoh ko‘chasi, 107</div>
+        <div>Tel: +998 71 200-00-11 | STIR: 308945214</div>
+      </div>
+    </div>
+
+    <div class="contract-title">KO‘CHMAS MULK OLDI-SOTDI SHARTNOMASI</div>
+    <div class="contract-num">№ {{ c.contract_number }}</div>
+
+    <div class="d-flex justify-content-between mb-3">
+      <span>Toshkent shahri</span>
+      <span>«{{ c.contract_date[8:10] }}» {{ c.contract_date[5:7] }} {{ c.contract_date[:4] }}-yil</span>
+    </div>
+
+    <p style="text-align: justify; text-indent: 30px;">
+      Bir tomondan, <strong>“REALESTATE PRO” MCHJ</strong> nomidan Nizom asosida ish yurituvchi vakil <strong>{{ c.agent_name }}</strong> (keyingi o‘rinlarda <strong>«Sotuvchi»</strong> deb yuritiladi), va ikkinchi tomondan, fuqaro <strong>{{ c.client_name }}</strong>, Pasport: <strong>{{ c.client_passport or '___ _______' }}</strong>, JSHSHIR: <strong>{{ c.client_pinfl or '______________' }}</strong>, yashash manzili: <strong>{{ c.client_address or 'Toshkent sh.' }}</strong> (keyingi o‘rinlarda <strong>«Xaridor»</strong> deb yuritiladi), birgalikda «Tomonlar» deb ataluvchilar, mazkur shartnomani quyidagilar haqida tuzdilar:
+    </p>
+
+    <div class="clause-title">1. SHARTNOMA PREDMETI</div>
+    <p style="text-align: justify; text-indent: 30px;">
+      1.1. Sotuvchi o‘ziga tegishli bo‘lgan quyidagi ko‘chmas mulk obyektini Xaridorga mulk huquqi asosida sotadi, Xaridor esa ushbu obyektni qabul qilib oladi va uning qiymatini mazkur shartnomada belgilangan shartlarda to‘laydi:
+    </p>
+    <ul>
+      <li><strong>Obyekt nomi:</strong> {{ c.property_title }}</li>
+      <li><strong>Obyekt kodi:</strong> {{ c.property_code }}</li>
+      <li><strong>Obyekt joylashgan manzil:</strong> {{ c.property_district }} tumani, {{ c.property_address }}</li>
+      <li><strong>Xonalar soni:</strong> {{ c.property_rooms }} xona</li>
+      <li><strong>Umumiy maydoni:</strong> {{ c.property_area }} m²</li>
+      <li><strong>Qavat / Qavatlilik:</strong> {{ c.property_floor or '-' }} - qavat</li>
+      <li><strong>Kadastr raqami:</strong> {{ c.cadastre_number or 'Mavjud' }}</li>
+    </ul>
+
+    <div class="clause-title">2. SHARTNOMA BAHOSI VA TO‘LOV TARTIBI</div>
+    <p style="text-align: justify; text-indent: 30px;">
+      2.1. Mazkur shartnoma bo‘yicha ko‘chmas mulk obyektining kelishilgan umumiy qiymati <strong>{{ "{:,.0f}".format(c.total_amount).replace(",", " ") }} AQSH dollari</strong>ni tashkil etadi.
+    </p>
+    <p style="text-align: justify; text-indent: 30px;">
+      2.2. To‘lov shakli: <strong>
+        {% if c.payment_type == 'full' %}100% to‘liq to‘lov{% elif c.payment_type == 'installment' %}Muddatli bo‘lib to‘lash tartibida{% else %}Bank ipoteka krediti mablag‘lari hisobidan{% endif %}
+      </strong> amalga oshiriladi.
+    </p>
+    <p style="text-align: justify; text-indent: 30px;">
+      2.3. Xaridor tomonidan dastlabki to‘lov sifatida <strong>{{ "{:,.0f}".format(c.initial_payment).replace(",", " ") }} AQSH dollari</strong> to‘langan. Qolgan qoldiq summa <strong>{{ "{:,.0f}".format(c.remaining_amount).replace(",", " ") }} AQSH dollari</strong>ni tashkil etadi va tasdiqlangan grafik asosida to‘lanadi.
+    </p>
+
+    {% if payments %}
+    <div class="mt-2 mb-3" style="font-family: Arial, sans-serif; font-size: 9.5pt;">
+      <strong>2.4. Amalga oshirilgan to‘lovlar jadvali:</strong>
+      <table class="table table-bordered table-sm mt-1 mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Kvitansiya №</th>
+            <th>Sana</th>
+            <th>Usuli</th>
+            <th>Summasi ($)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for py in payments %}
+          <tr>
+            <td>{{ py.receipt_number }}</td>
+            <td>{{ py.payment_date|date_format }}</td>
+            <td>{{ py.payment_method|upper }}</td>
+            <td>${{ "{:,.0f}".format(py.amount).replace(",", " ") }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    <div class="clause-title">3. TOMONLARNING HUQUQ VA MAJBURIYATLARI</div>
+    <p style="text-align: justify; text-indent: 30px;">
+      3.1. Sotuvchi ko‘chmas mulk obyektini har qanday uchinchi shaxslarning da’volaridan, taqiq va xatlardan holi ekanligini kafolatlaydi hamda shartnoma shartlari to‘liq bajarilgandan so‘ng kalitlarni dalolatnoma asosida Xaridorga topshiradi.
+    </p>
+    <p style="text-align: justify; text-indent: 30px;">
+      3.2. Xaridor belgilangan summani o‘z vaqtida to‘lash va ko‘chmas mulkdan belgilangan maqsadda foydalanish majburiyatini oladi.
+    </p>
+
+    <div class="clause-title">4. TOMONLARNING REKVIZITLARI VA IMZOLARI</div>
+    
+    <div class="row mt-4 pt-3 border-top">
+      <div class="col-6">
+        <strong>SOTUVCHI:</strong><br>
+        <strong>“REALESTATE PRO” MCHJ</strong><br>
+        Toshkent sh., Amir Temur shoh ko‘chasi, 107<br>
+        Hisob raqam: 20208000900123456001<br>
+        Bank: ATIB «Ipoteka-bank» Bosh amaliyot bo‘limi<br>
+        MFO: 00456 | STIR: 308945214<br>
+        Mas’ul vakil: {{ c.agent_name }}<br><br>
+        Imzo: _____________________ (M.O‘.)
+      </div>
+
+      <div class="col-6">
+        <strong>XARIDOR:</strong><br>
+        <strong>{{ c.client_name }}</strong><br>
+        Pasport: {{ c.client_passport or '___ _______' }}<br>
+        JSHSHIR: {{ c.client_pinfl or '______________' }}<br>
+        Manzil: {{ c.client_address or 'Toshkent sh.' }}<br>
+        Telefon: {{ c.client_phone }}<br><br><br>
+        Imzo: _____________________
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

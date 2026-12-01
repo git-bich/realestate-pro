@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tizimga Kirish - RealEstate Pro</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      width: 100%;
+      max-width: 440px;
+      overflow: hidden;
+    }
+    .login-header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #ffffff;
+      padding: 28px 25px;
+      text-align: center;
+    }
+    .brand-icon-lg {
+      width: 58px;
+      height: 58px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      margin-bottom: 10px;
+    }
+    .login-body {
+      padding: 28px 25px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-card">
+    <div class="login-header">
+      <div class="brand-icon-lg">
+        <i class="fa-solid fa-city"></i>
+      </div>
+      <h4 class="fw-bold mb-1">RealEstate Pro</h4>
+      <p class="mb-0 text-white-50" style="font-size: 0.85rem;">Ko‘chmas Mulk Savdosi Axborot Tizimi</p>
+    </div>
+
+    <div class="login-body">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show p-2 mb-3" style="font-size: 0.85rem;" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close p-2" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form action="{{ url_for('login', next=request.args.get('next', '')) }}" method="POST">
+        <div class="mb-3">
+          <label class="form-label fw-semibold text-dark" style="font-size: 0.85rem;">Foydalanuvchi logini</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="fa-solid fa-user text-muted"></i></span>
+            <input type="text" name="username" class="form-control" placeholder="Masalan: admin" required autocomplete="username">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold text-dark" style="font-size: 0.85rem;">Maxfiy parol</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-muted"></i></span>
+            <input type="password" name="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+          <i class="fa-solid fa-right-to-bracket me-2"></i> Tizimga kirish
+        </button>
+      </form>
+
+      <div class="text-center mt-3">
+        <span class="text-muted small">Hisobingiz yo‘qmi?</span>
+        <a href="{{ url_for('register') }}" class="text-decoration-none fw-semibold small ms-1">
+          Ro‘yxatdan o‘tish
+        </a>
+      </div>
+
+      {% if allow_demo_login %}
+      <div class="mt-3 pt-3 border-top">
+        <div class="text-muted text-center mb-2" style="font-size: 0.78rem;">TEZKOR DEMO KIRISH (Rolli boshqaruv):</div>
+        <div class="d-grid gap-2">
+          <a href="{{ url_for('demo_login', role='admin') }}" class="btn btn-sm btn-outline-primary">
+            <i class="fa-solid fa-crown me-1 text-warning"></i> Administrator (admin / admin123)
+          </a>
+          <a href="{{ url_for('demo_login', role='manager') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="fa-solid fa-user-tie me-1"></i> Savdo Menejeri (manager / manager123)
+          </a>
+          <a href="{{ url_for('demo_login', role='agent') }}" class="btn btn-sm btn-outline-success">
+            <i class="fa-solid fa-id-card me-1"></i> Rieltor (agent / agent123)
+          </a>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="text-center mt-3">
+        <a href="{{ url_for('index') }}" class="text-decoration-none small text-muted">
+          <i class="fa-solid fa-arrow-left me-1"></i> Asosiy Web-Saytga qaytish
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

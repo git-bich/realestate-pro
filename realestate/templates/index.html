@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RealEstate Pro — O‘zbekistondagi Ko‘chmas Mulk Savdosi Rasmiy Portali</title>
+  <meta name="description" content="Toshkent shahri va viloyatidagi barcha turdagi ko‘chmas mulk savdosi: kvartiralar, kottejlar, hovlilar, ofislar va yer uchastkalari. Ishonchli, qonuniy va tezkor xizmat.">
+  <meta name="keywords" content="ko'chmas mulk, uy sotib olish, kvartira toshkent, novostroyka, arzon uylar, rieltor, ko'chmas mulk savdosi">
+
+  <!-- Google Fonts Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- FontAwesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-dark: #0f172a;
+      --secondary: #0284c7;
+      --accent: #10b981;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      color: #1e293b;
+      background-color: #f8fafc;
+      overflow-x: hidden;
+    }
+    .navbar-public {
+      background: #ffffff;
+      box-shadow: 0 2px 15px rgba(0,0,0,0.06);
+      padding: 0.9rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .brand-logo {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .brand-logo .logo-box {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.2rem;
+    }
+    .hero-banner {
+      background: linear-gradient(rgba(15, 23, 42, 0.78), rgba(30, 58, 138, 0.85)), url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+      color: #ffffff;
+      padding: 90px 0 100px 0;
+      position: relative;
+    }
+    .search-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.18);
+      color: #1e293b;
+      margin-top: 30px;
+    }
+    .prop-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      overflow: hidden;
+      transition: all 0.25s ease;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .prop-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.08);
+      border-color: #cbd5e1;
+    }
+    .prop-img-box {
+      height: 220px;
+      position: relative;
+      overflow: hidden;
+      background-color: #e2e8f0;
+    }
+    .prop-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+    .prop-card:hover .prop-img-box img {
+      transform: scale(1.06);
+    }
+    .badge-status {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .badge-code {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.75);
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      backdrop-filter: blur(4px);
+    }
+    .feature-box {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 30px 20px;
+      border: 1px solid #e2e8f0;
+      transition: all 0.2s ease;
+    }
+    .feature-box:hover {
+      border-color: var(--secondary);
+      box-shadow: 0 10px 25px rgba(2, 132, 199, 0.08);
+    }
+    .feature-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+      background: #eff6ff;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 16px;
+    }
+    footer {
+      background: #0f172a;
+      color: #94a3b8;
+      padding: 60px 0 30px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Announcement Bar -->
+  <div class="py-2 bg-dark text-white border-bottom border-secondary" style="font-size: 0.8rem;">
+    <div class="container d-flex justify-content-between align-items-center">
+      <div>
+        <i class="fa-solid fa-phone me-2 text-primary"></i> Yagona aloqa markazi: <strong>+998 71 200-00-11</strong>
+        <span class="ms-3 d-none d-md-inline"><i class="fa-solid fa-location-dot me-1 text-primary"></i> Toshkent sh., Amir Temur shoh ko‘chasi, 107</span>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <span class="text-white-50"><i class="fa-solid fa-clock me-1"></i> 09:00 - 19:00 (Dam olish kunlarisiz)</span>
+        <a href="{{ url_for('dashboard') }}" class="badge bg-primary text-white text-decoration-none px-2.5 py-1.5">
+          <i class="fa-solid fa-lock me-1"></i> Xodimlar / CRM Tizimi
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Public Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-public">
+    <div class="container">
+      <a class="brand-logo" href="{{ url_for('index') }}">
+        <div class="logo-box">
+          <i class="fa-solid fa-city"></i>
+        </div>
+        <div>
+          <div>RealEstate Pro</div>
+          <small class="text-muted fw-normal d-block" style="font-size: 0.68rem; line-height: 1;">KO‘CHMAS MULK SAVDO PORTALI</small>
+        </div>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center gap-lg-3">
+          <li class="nav-item">
+            <a class="nav-link active fw-semibold text-primary" href="{{ url_for('index') }}">Bosh sahifa</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-semibold text-dark" href="#propertiesSection">Mulklar katalogi</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-semibold text-dark" href="#servicesSection">Xizmatlarimiz</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-semibold text-dark" href="#contactSection">Bog‘lanish</a>
+          </li>
+          <li class="nav-item ms-lg-2">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary px-3 fw-semibold">
+              <i class="fa-solid fa-chart-pie me-1"></i> CRM Boshqaruv Paneli
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  <div class="container mt-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show p-3 shadow-sm" role="alert">
+            <i class="fa-solid fa-circle-check me-2"></i> {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- Hero Section with Public Search Form -->
+  <section class="hero-banner">
+    <div class="container text-center">
+      <span class="badge bg-primary px-3 py-2 text-uppercase mb-3 fw-bold" style="letter-spacing: 0.08em;">
+        O‘zbekistondagi Eng Ishonchli Ko‘chmas Mulk Boshqaruvi
+      </span>
+      <h1 class="display-4 fw-bold mb-3">Orzuingizdagi Ko‘chmas Mulkni Toping</h1>
+      <p class="lead text-white-50 mx-auto" style="max-width: 750px;">
+        Toshkent shahri va viloyatidagi yangi turar-joy majmualari, shinam kottejlar, tijorat maydonlari va yer uchastkalari bo‘yicha to‘liq hisob va rasmiylashtirish.
+      </p>
+
+      <!-- Advanced Search Card -->
+      <div class="search-card text-start">
+        <form method="GET" action="{{ url_for('index') }}#propertiesSection">
+          <div class="row g-2 align-items-center">
+            <div class="col-lg-3 col-md-6">
+              <label class="form-label fw-bold small text-muted mb-1"><i class="fa-solid fa-magnifying-glass me-1 text-primary"></i> Qidiruv so‘zi</label>
+              <input type="text" name="search" class="form-control" placeholder="Ko‘cha, majmua, kod..." value="{{ filters.get('search', '') }}">
+            </div>
+
+            <div class="col-lg-2 col-md-6">
+              <label class="form-label fw-bold small text-muted mb-1"><i class="fa-solid fa-building me-1 text-primary"></i> Mulk toifasi</label>
+              <select name="type_id" class="form-select">
+                <option value="">Barcha toifalar</option>
+                {% for t in types %}
+                <option value="{{ t.id }}" {% if filters.get('type_id')|string == t.id|string %}selected{% endif %}>{{ t.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-lg-2 col-md-4">
+              <label class="form-label fw-bold small text-muted mb-1"><i class="fa-solid fa-location-dot me-1 text-primary"></i> Tuman</label>
+              <select name="district" class="form-select">
+                <option value="">Barcha tumanlar</option>
+                {% for d in districts %}
+                <option value="{{ d }}" {% if filters.get('district') == d %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-lg-1 col-md-4">
+              <label class="form-label fw-bold small text-muted mb-1"><i class="fa-solid fa-bed me-1 text-primary"></i> Xona</label>
+              <select name="rooms" class="form-select">
+                <option value="">Hammasi</option>
+                <option value="1" {% if filters.get('rooms') == '1' %}selected{% endif %}>1</option>
+                <option value="2" {% if filters.get('rooms') == '2' %}selected{% endif %}>2</option>
+                <option value="3" {% if filters.get('rooms') == '3' %}selected{% endif %}>3</option>
+                <option value="4+" {% if filters.get('rooms') == '4+' %}selected{% endif %}>4+</option>
+              </select>
+            </div>
+
+            <div class="col-lg-2 col-md-4">
+              <label class="form-label fw-bold small text-muted mb-1"><i class="fa-solid fa-dollar-sign me-1 text-primary"></i> Narx ($ dan – gacha)</label>
+              <div class="input-group">
+                <input type="number" name="min_price" class="form-control" placeholder="Min" value="{{ filters.get('min_price', '') }}">
+                <input type="number" name="max_price" class="form-control" placeholder="Max" value="{{ filters.get('max_price', '') }}">
+              </div>
+            </div>
+
+            <div class="col-lg-2 col-md-12 d-grid" style="padding-top: 23px;">
+              <button type="submit" class="btn btn-primary py-2 fw-semibold">
+                <i class="fa-solid fa-search me-1"></i> Qidirish
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Properties Catalog Showcase -->
+  <section id="propertiesSection" class="py-5">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+        <div>
+          <span class="text-primary fw-bold text-uppercase small">Sotuvdagi Obyektlar Reestri</span>
+          <h2 class="fw-bold mb-0">Hozirda Sotuvdagi Ko‘chmas Mulklar</h2>
+        </div>
+        <div class="text-muted small">
+          Jami topildi: <strong class="text-dark">{{ properties|length }} ta</strong> obyekt
+          {% if filters.get('search') or filters.get('type_id') or filters.get('district') %}
+            <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-secondary ms-2">Filtrni tozalash</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="row g-4">
+        {% for p in properties %}
+        <div class="col-xl-3 col-lg-4 col-md-6">
+          <div class="prop-card">
+            <div class="prop-img-box">
+              <img src="{{ p.image_url }}" alt="{{ p.title }}" onerror="this.src='https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=700&q=80'">
+              <span class="badge-status bg-success text-white">Sotuvda</span>
+              <span class="badge-code">{{ p.code }}</span>
+            </div>
+
+            <div class="p-3 d-flex flex-column flex-grow-1">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="badge bg-light text-primary border" style="font-size: 0.75rem;">
+                  <i class="fa-solid {{ p.type_icon }} me-1"></i> {{ p.type_name }}
+                </span>
+                <span class="text-muted small"><i class="fa-solid fa-location-dot me-1"></i> {{ p.district }}</span>
+              </div>
+
+              <h6 class="fw-bold text-dark text-truncate mb-1" title="{{ p.title }}">{{ p.title }}</h6>
+              <p class="text-muted text-truncate small mb-2">{{ p.address }}</p>
+
+              <!-- Specs -->
+              <div class="d-flex justify-content-between py-2 border-top border-bottom text-muted small mb-3">
+                <span><i class="fa-solid fa-bed text-primary me-1"></i> <strong>{{ p.rooms }}</strong> xona</span>
+                <span><i class="fa-solid fa-vector-square text-success me-1"></i> <strong>{{ p.area_sqm }}</strong> m²</span>
+                <span><i class="fa-solid fa-stairs text-warning me-1"></i> <strong>{{ p.floor or '-' }}</strong>/{{ p.total_floors or '-' }}</span>
+              </div>
+
+              <div class="mt-auto d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="fs-5 fw-bold text-primary">${{ p.price_usd|format_currency }}</div>
+                  <div class="text-muted" style="font-size: 0.72rem;">~ {{ (p.price_usd * 12800)|format_currency }} so‘m</div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-primary" data-prop-id="{{ p.id }}" onclick="openPublicDetail(this.dataset.propId)">
+                  Batafsil
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-5">
+          <i class="fa-solid fa-magnifying-glass fa-3x text-muted mb-3"></i>
+          <h5 class="text-dark">So‘rovingiz bo‘yicha ko‘chmas mulk topilmadi</h5>
+          <p class="text-muted">Iltimos, qidiruv parametrlarini o‘zgartirib qayta urinib ko‘ring.</p>
+          <a href="{{ url_for('index') }}" class="btn btn-primary">Barcha mulklarni ko‘rish</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Services & Why Us Section -->
+  <section id="servicesSection" class="py-5 bg-white border-top border-bottom">
+    <div class="container text-center">
+      <span class="text-primary fw-bold text-uppercase small">Afzalliklarimiz</span>
+      <h2 class="fw-bold mb-4">Nima Uchun Bizni Tanlashadi?</h2>
+
+      <div class="row g-4 mt-2">
+        <div class="col-md-4">
+          <div class="feature-box h-100">
+            <div class="feature-icon">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h5 class="fw-bold">100% Qonuniy va Xavfsiz</h5>
+            <p class="text-muted small mb-0">Har bir ko‘chmas mulk obyektining kadastr va huquqiy hujjatlari mutaxassislarimiz tomonidan qat’iy tekshiriladi.</p>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="feature-box h-100">
+            <div class="feature-icon" style="background: #ecfdf5; color: #10b981;">
+              <i class="fa-solid fa-hand-holding-dollar"></i>
+            </div>
+            <h5 class="fw-bold">Ipoteka va Bo‘lib To‘lash</h5>
+            <p class="text-muted small mb-0">100% to‘liq to‘lov bilan birga, bank ipoteka krediti hamda qulay muddatli bo‘lib to‘lash variantlari mavjud.</p>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="feature-box h-100">
+            <div class="feature-icon" style="background: #fdf2f8; color: #db2777;">
+              <i class="fa-solid fa-file-signature"></i>
+            </div>
+            <h5 class="fw-bold">Avtomatlashtirilgan Rasmiylashtirish</h5>
+            <p class="text-muted small mb-0">Oldi-sotdi shartnomalari, to‘lov kvitansiyalari va dalolatnomalar elektron tizim orqali lahzali shakllantiriladi.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact & Inquiry Section -->
+  <section id="contactSection" class="py-5">
+    <div class="container">
+      <div class="row g-5 align-items-center">
+        <div class="col-lg-6">
+          <span class="text-primary fw-bold text-uppercase small">Bepul Maslahat</span>
+          <h2 class="fw-bold mb-3">Ko‘chmas Mulk Tanlashda Yordam Kerakmi?</h2>
+          <p class="text-muted mb-4">
+            Ism va telefon raqamingizni qoldiring. Malakali rieltorlarimiz 15 daqiqa ichida siz bilan bog‘lanib, sizning byudjetingizga mos eng yaxshi variantlarni bepul tanlab berishadi.
+          </p>
+
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="feature-icon mb-0" style="width: 48px; height: 48px; font-size: 1.2rem;">
+              <i class="fa-solid fa-phone"></i>
+            </div>
+            <div>
+              <div class="small text-muted">Telefon raqamimiz:</div>
+              <strong class="fs-5 text-dark">+998 71 200-00-11</strong>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="feature-icon mb-0" style="width: 48px; height: 48px; font-size: 1.2rem; background: #f0fdf4; color: #16a34a;">
+              <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <div>
+              <div class="small text-muted">Bosh ofisimiz:</div>
+              <strong class="text-dark">Toshkent sh., Amir Temur shoh ko‘chasi, 107-bino</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="card border-0 shadow-lg p-4 rounded-4">
+            <h4 class="fw-bold mb-3"><i class="fa-solid fa-paper-plane text-primary me-2"></i> Ariza / So‘rov Qoldirish</h4>
+
+            {% if inquiry_receipt %}
+            <div class="alert alert-success border-0 shadow-sm mb-3" role="alert">
+              <div class="fw-bold mb-1"><i class="fa-solid fa-circle-check me-1"></i> Arizangiz muvaffaqiyatli qabul qilindi! (Ariza № {{ inquiry_receipt.id }})</div>
+              <div class="small">
+                Hurmatli <strong>{{ inquiry_receipt.name }}</strong>, sizning so‘rovingiz (<code>{{ inquiry_receipt.phone }}</code>) ma’lumotlar bazasiga yozildi va rieltorlarimizning <strong>CRM → «Sayt arizalari»</strong> bo‘limiga yuborildi. Tez orada siz bilan bog‘lanamiz!
+              </div>
+            </div>
+            {% endif %}
+
+            <form action="{{ url_for('submit_inquiry') }}" method="POST">
+              <input type="hidden" name="property_id" id="inquiry_property_id" value="">
+              <div id="selected_property_notice" class="alert alert-info py-2 px-3 small d-none justify-content-between align-items-center">
+                <span>Tanlangan obyekt: <strong id="selected_property_label"></strong></span>
+                <button type="button" class="btn-close btn-sm" onclick="clearSelectedInquiryProperty()"></button>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">To‘liq Ismingiz *</label>
+                <input type="text" name="client_name" class="form-control py-2" placeholder="Masalan: Aziz Rahimov" required>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Telefon Raqamingiz *</label>
+                <input type="text" name="phone" class="form-control py-2" placeholder="+998 90 123-45-67" required>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Qiziqqan Ko‘chmas Mulk Turi</label>
+                <select name="property_type" id="inquiry_property_type" class="form-select py-2">
+                  <option value="Kvartira">Kvartira (Ko‘p qavatli bino)</option>
+                  <option value="Hovli / Kottej">Hovli va Kottej</option>
+                  <option value="Noturar joy / Ofis">Noturar joy / Tijorat ofisi</option>
+                  <option value="Yer uchastkasi">Yer uchastkasi</option>
+                </select>
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label fw-semibold small">Izoh yoki Istaklaringiz</label>
+                <textarea name="message" id="inquiry_message" class="form-control" rows="3" placeholder="Masalan: Yunusobod tumanida 3 xonali ta’mirlangan kvartira..."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100 py-2.5 fw-bold fs-6">
+                <i class="fa-solid fa-paper-plane me-1"></i> Ariza Yuborish
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Detail Modal for Public Users -->
+  <div class="modal fade" id="publicDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="m_title">Mulk Tafsilotlari</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <img id="m_img" src="" class="img-fluid rounded shadow-sm w-100 mb-2" style="height: 250px; object-fit: cover;">
+              <div id="m_gallery" class="d-flex gap-2 flex-wrap"></div>
+            </div>
+            <div class="col-md-6">
+              <span class="badge bg-primary mb-2" id="m_code"></span>
+              <h3 class="fw-bold text-primary mb-1" id="m_price"></h3>
+              <p class="text-muted small mb-3" id="m_address"></p>
+
+              <ul class="list-group list-group-flush small mb-3">
+                <li class="list-group-item d-flex justify-content-between px-0">
+                  <span class="text-muted">Mulk toifasi:</span> <strong id="m_type"></strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between px-0">
+                  <span class="text-muted">Xonalar soni:</span> <strong id="m_rooms"></strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between px-0">
+                  <span class="text-muted">Umumiy maydoni:</span> <strong id="m_area"></strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between px-0">
+                  <span class="text-muted">Qavati:</span> <strong id="m_floor"></strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between px-0">
+                  <span class="text-muted">Kadastr raqami:</span> <strong id="m_cadastre"></strong>
+                </li>
+              </ul>
+            </div>
+            <div class="col-12 mt-2">
+              <h6 class="fw-bold">Tavsif va qulayliklar:</h6>
+              <div class="p-3 bg-light rounded text-muted small" id="m_desc"></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary fw-semibold" onclick="requestPropertyInquiry()">
+            <i class="fa-solid fa-paper-plane me-1"></i> Ushbu mulk bo‘yicha ariza qoldirish
+          </button>
+          <a href="tel:+998712000011" class="btn btn-success fw-semibold"><i class="fa-solid fa-phone me-1"></i> Qo‘ng‘iroq qilish</a>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Yopish</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="row g-4 mb-4">
+        <div class="col-lg-4">
+          <div class="brand-logo text-white mb-3">
+            <div class="logo-box">
+              <i class="fa-solid fa-city"></i>
+            </div>
+            <div>RealEstate Pro</div>
+          </div>
+          <p class="small text-white-50">
+            Ko‘chmas mulk oldi-sotdisi bo‘yicha O‘zbekistondagi eng ilg‘or axborot va savdo boshqaruvi tizimi. Ishonchli shartnomalar, tezkor to‘lovlar va to‘liq hisob.
+          </p>
+        </div>
+
+        <div class="col-lg-2 col-md-4">
+          <h6 class="text-white fw-bold mb-3">Sahifalar</h6>
+          <ul class="list-unstyled small">
+            <li class="mb-2"><a href="{{ url_for('index') }}" class="text-white-50 text-decoration-none">Bosh sahifa</a></li>
+            <li class="mb-2"><a href="#propertiesSection" class="text-white-50 text-decoration-none">Mulklar katalogi</a></li>
+            <li class="mb-2"><a href="#servicesSection" class="text-white-50 text-decoration-none">Xizmatlarimiz</a></li>
+            <li class="mb-2"><a href="#contactSection" class="text-white-50 text-decoration-none">Bog‘lanish</a></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-3 col-md-4">
+          <h6 class="text-white fw-bold mb-3">Mulk Toifalari</h6>
+          <ul class="list-unstyled small">
+            <li class="mb-2"><span class="text-white-50">Ko‘p qavatli kvartiralar</span></li>
+            <li class="mb-2"><span class="text-white-50">Hovli va hashamatli kottejlar</span></li>
+            <li class="mb-2"><span class="text-white-50">Tijorat binolari va ofislar</span></li>
+            <li class="mb-2"><span class="text-white-50">Yer uchastkalari</span></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-3 col-md-4">
+          <h6 class="text-white fw-bold mb-3">Tizimga Kirish</h6>
+          <p class="small text-white-50">Xodimlar, rieltorlar va savdo menejerlari uchun boshqaruv paneli:</p>
+          <a href="{{ url_for('dashboard') }}" class="btn btn-outline-light btn-sm fw-semibold">
+            <i class="fa-solid fa-lock me-1"></i> CRM Tizimiga Kirish
+          </a>
+        </div>
+      </div>
+
+      <div class="border-top border-secondary pt-3 text-center small text-white-50">
+        © 2026 <strong>RealEstate Pro</strong>. Barcha huquqlar qonun bilan himoyalangan.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const PUBLIC_PROPS_LIST = {{ properties|tojson }};
+    const PUBLIC_PROPS_MAP = {};
+    PUBLIC_PROPS_LIST.forEach(p => { PUBLIC_PROPS_MAP[String(p.id)] = p; });
+    let activeModalProp = null;
+
+    function openPublicDetail(propId) {
+      const prop = PUBLIC_PROPS_MAP[String(propId)];
+      if (!prop) return;
+      activeModalProp = prop;
+
+      document.getElementById('m_title').innerText = prop.title;
+      document.getElementById('m_code').innerText = prop.code;
+      document.getElementById('m_price').innerText = '$' + Number(prop.price_usd).toLocaleString();
+      document.getElementById('m_address').innerText = prop.city + ', ' + prop.district + ', ' + prop.address;
+      document.getElementById('m_type').innerText = prop.type_name;
+      document.getElementById('m_rooms').innerText = prop.rooms + ' xona';
+      document.getElementById('m_area').innerText = prop.area_sqm + ' m²';
+      document.getElementById('m_floor').innerText = (prop.floor || '-') + ' / ' + (prop.total_floors || '-');
+      document.getElementById('m_cadastre').innerText = prop.cadastre_number || "Mavjud";
+      document.getElementById('m_desc').innerText = prop.description || "Tavsif kiritilmagan.";
+      document.getElementById('m_img').src = prop.image_url;
+
+      const gallery = document.getElementById('m_gallery');
+      gallery.innerHTML = '';
+      if (prop.images && prop.images.length > 1) {
+        prop.images.forEach(imgUrl => {
+          const thumb = document.createElement('img');
+          thumb.src = imgUrl;
+          thumb.style.cssText = 'width: 60px; height: 46px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 2px solid #cbd5e1;';
+          thumb.onclick = () => { document.getElementById('m_img').src = imgUrl; };
+          gallery.appendChild(thumb);
+        });
+      }
+
+      const modalEl = document.getElementById('publicDetailModal');
+      const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+      modal.show();
+    }
+
+    function requestPropertyInquiry() {
+      if (!activeModalProp) return;
+      const modalEl = document.getElementById('publicDetailModal');
+      const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+      modal.hide();
+
+      document.getElementById('inquiry_property_id').value = activeModalProp.id;
+      document.getElementById('selected_property_label').innerText = activeModalProp.code + ' — ' + activeModalProp.title;
+      const notice = document.getElementById('selected_property_notice');
+      notice.classList.remove('d-none');
+      notice.classList.add('d-flex');
+
+      const msgEl = document.getElementById('inquiry_message');
+      if (!msgEl.value.trim()) {
+        msgEl.value = activeModalProp.code + ' (' + activeModalProp.title + ') obyekti bo‘yicha ma’lumot olishni xohlayman.';
+      }
+      document.getElementById('contactSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function clearSelectedInquiryProperty() {
+      document.getElementById('inquiry_property_id').value = '';
+      const notice = document.getElementById('selected_property_notice');
+      notice.classList.add('d-none');
+      notice.classList.remove('d-flex');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}To‘lovlar Hisobi{% endblock %}
+{% block page_title %}To‘lovlar va Kvitansiyalar Monitoringi{% endblock %}
+
+{% block content %}
+<div class="card-custom mb-4">
+  <div class="card-body">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <h6 class="fw-bold mb-1">Mulk Savdosi Bo‘yicha Kelib Tushgan To‘lovlar</h6>
+        <small class="text-muted">Kassaga va bank hisob raqamiga kelib tushgan to‘lovlar reestri</small>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#addPaymentModal">
+          <i class="fa-solid fa-plus me-1"></i> Yangi To‘lov Qabul Qilish
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Payments Table -->
+<div class="card-custom">
+  <div class="table-responsive">
+    <table class="table table-custom">
+      <thead>
+        <tr>
+          <th>Kvitansiya №</th>
+          <th>Sana</th>
+          <th>Shartnoma №</th>
+          <th>Xaridor (To‘lovchi)</th>
+          <th>Ko‘chmas Mulk</th>
+          <th>To‘lov Usuli</th>
+          <th>Summasi ($)</th>
+          <th>Chek</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in payments %}
+        <tr>
+          <td>
+            <strong class="text-dark">{{ p.receipt_number }}</strong>
+          </td>
+          <td>{{ p.payment_date|date_format }}</td>
+          <td>
+            <span class="badge bg-light text-primary border">{{ p.contract_number }}</span>
+          </td>
+          <td>
+            <div class="fw-semibold">{{ p.client_name }}</div>
+          </td>
+          <td>
+            <div class="text-truncate" style="max-width: 170px;" title="{{ p.property_title }}">{{ p.property_title }}</div>
+          </td>
+          <td>
+            {% if p.payment_method == 'bank' %}
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle"><i class="fa-solid fa-building-columns me-1"></i> Bank o‘tkazmasi</span>
+            {% elif p.payment_method == 'cash' %}
+              <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="fa-solid fa-money-bill-wave me-1"></i> Naqd pul</span>
+            {% else %}
+              <span class="badge bg-info-subtle text-info border border-info-subtle"><i class="fa-solid fa-credit-card me-1"></i> Karta / Terminal</span>
+            {% endif %}
+          </td>
+          <td>
+            <strong class="text-success fs-6">+${{ p.amount|format_currency }}</strong>
+          </td>
+          <td>
+            <a href="{{ url_for('print_receipt', pay_id=p.id) }}" target="_blank" class="btn btn-sm btn-outline-success" title="Chek / Kvitansiyani chop etish">
+              <i class="fa-solid fa-receipt me-1"></i> Chek
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="text-center py-4 text-muted">To‘lovlar mavjud emas.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ADD PAYMENT MODAL -->
+<div class="modal fade" id="addPaymentModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form action="{{ url_for('add_payment') }}" method="POST">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold"><i class="fa-solid fa-cash-register me-2 text-success"></i> Yangi To‘lovni Qabul Qilish</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-semibold">Shartnomani tanlang *</label>
+              <select name="contract_id" id="payment_contract_select" class="form-select" onchange="onContractSelect()" required>
+                <option value="">-- Shartnomani tanlang --</option>
+                {% for c in active_contracts %}
+                <option value="{{ c.id }}" data-remaining="{{ c.remaining_amount }}" data-total="{{ c.total_amount }}">
+                  {{ c.contract_number }} — {{ c.client_name }} (Qoldiq: ${{ c.remaining_amount|format_currency }})
+                </option>
+                {% endfor %}
+              </select>
+              {% if not active_contracts %}
+              <small class="text-danger">To‘lov qabul qilish uchun qarzdorligi bor faol shartnoma mavjud emas.</small>
+              {% endif %}
+            </div>
+
+            <div class="col-12" id="contract_balance_info" style="display: none;">
+              <div class="p-2.5 bg-light rounded border">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="text-muted" style="font-size: 0.85rem;">Hozirgi qoldiq summa:</span>
+                  <strong class="text-danger fs-6" id="display_remaining_debt">$0</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center border-top pt-1">
+                  <span class="text-muted" style="font-size: 0.85rem;">To‘lovdan keyingi qoldiq (Real vaqtda):</span>
+                  <strong class="text-primary fs-6" id="display_after_debt">$0</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">To‘lov summasi ($) *</label>
+              <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input type="number" step="10" min="1" name="amount" id="payment_amount_input" class="form-control" placeholder="0" oninput="updateLiveBalance()" required>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">To‘lov usuli *</label>
+              <select name="payment_method" class="form-select" required>
+                <option value="bank">Bank o‘tkazmasi</option>
+                <option value="cash">Naqd pul (Kassa)</option>
+                <option value="card">Terminal / Plastik karta</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">To‘lov sanasi *</label>
+              <input type="date" name="payment_date" id="payment_date_input" class="form-control" required>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Izoh yoki to‘lov asosi</label>
+              <textarea name="notes" class="form-control" rows="2" placeholder="Masalan: Muddatli to‘lovning 2-oylik badali"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+          <button type="submit" class="btn btn-success"><i class="fa-solid fa-check me-1"></i> To‘lovni Tasdiqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById('payment_date_input').valueAsDate = new Date();
+
+  let currentRemainingDebt = 0;
+
+  function onContractSelect() {
+    const select = document.getElementById('payment_contract_select');
+    const selectedOption = select.options[select.selectedIndex];
+    const remaining = selectedOption.getAttribute('data-remaining');
+    const box = document.getElementById('contract_balance_info');
+
+    if (remaining) {
+      currentRemainingDebt = parseFloat(remaining) || 0;
+      box.style.display = 'block';
+      document.getElementById('display_remaining_debt').innerText = '$' + currentRemainingDebt.toLocaleString();
+      document.getElementById('payment_amount_input').value = currentRemainingDebt;
+      document.getElementById('payment_amount_input').max = currentRemainingDebt;
+      updateLiveBalance();
+    } else {
+      currentRemainingDebt = 0;
+      box.style.display = 'none';
+    }
+  }
+
+  function updateLiveBalance() {
+    const payVal = parseFloat(document.getElementById('payment_amount_input').value) || 0;
+    const afterDebt = Math.max(0, currentRemainingDebt - payVal);
+    document.getElementById('display_after_debt').innerText = '$' + afterDebt.toLocaleString();
+  }
+</script>
+{% endblock %}

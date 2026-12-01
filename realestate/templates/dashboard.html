@@ -1,0 +1,413 @@
+{% extends "base.html" %}
+
+{% block title %}Boshqaruv Paneli{% endblock %}
+{% block page_title %}
+  {% if is_agent %}Rieltor Shaxsiy Kabineti (Mening Savdo Natijalarim){% else %}Umumiy Boshqaruv va Savdo Ko‘rsatkichlari Paneli{% endif %}
+{% endblock %}
+
+{% block content %}
+<!-- Top Metrics Row -->
+<div class="row g-3 mb-4">
+  {% if is_agent %}
+  <!-- AGENT SPECIFIC PERSONAL METRIC CARDS -->
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card border-success">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-muted fw-semibold" style="font-size: 0.85rem;">Mening Bitimlarim</span>
+          <h3 class="fw-bold text-dark mt-1 mb-0">{{ agent_contracts_count }} ta</h3>
+          <div class="mt-2 text-success" style="font-size: 0.8rem;">
+            <i class="fa-solid fa-check-double me-1"></i> Rasmiylashtirilgan
+          </div>
+        </div>
+        <div class="stat-icon green">
+          <i class="fa-solid fa-file-signature"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card border-primary">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-muted fw-semibold" style="font-size: 0.85rem;">Mening Savdo Hajmim</span>
+          <h3 class="fw-bold text-dark mt-1 mb-0">${{ agent_volume|format_currency }}</h3>
+          <div class="mt-2 text-primary" style="font-size: 0.8rem;">
+            <i class="fa-solid fa-chart-line me-1"></i> Jami sotilgan mulklar
+          </div>
+        </div>
+        <div class="stat-icon blue">
+          <i class="fa-solid fa-hand-holding-dollar"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card border-warning">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-muted fw-semibold" style="font-size: 0.85rem;">Mening Komissiyam</span>
+          <h3 class="fw-bold text-success mt-1 mb-0">+${{ agent_commission|format_currency }}</h3>
+          <div class="mt-2 text-warning" style="font-size: 0.8rem;">
+            <i class="fa-solid fa-coins me-1"></i> Shaxsiy stavka: {{ comm_rate }}%
+          </div>
+        </div>
+        <div class="stat-icon amber">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card border-secondary">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-muted fw-semibold" style="font-size: 0.85rem;">Mijozlarim To‘lovi</span>
+          <h3 class="fw-bold text-dark mt-1 mb-0">${{ agent_collected|format_currency }}</h3>
+          <div class="mt-2 text-danger" style="font-size: 0.8rem;">
+            <i class="fa-solid fa-clock-rotate-left me-1"></i> Qoldiq: ${{ agent_remaining|format_currency }}
+          </div>
+        </div>
+        <div class="stat-icon purple">
+          <i class="fa-solid fa-piggy-bank"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  <!-- ADMIN AND MANAGER FULL COMPANY METRIC CARDS -->
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-muted fw-semibold" style="font-size: 0.85rem;">Jami Mulklar</span>
+          <h3 class="fw-bold text-dark mt-1 mb-0">{{ total_properties }} ta</h3>
+          <div class="mt-2 text-success" style="font-size: 0.8rem;">
+            <i class="fa-solid fa-check-circle me-1"></i> {{ available_properties }} ta sotuvda
+          </div>
+        </div>
+        <div class="stat-icon blue">
+          <i class="fa-solid fa-city"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-muted fw-semibold" style="font-size: 0.85rem;">Tuzilgan Shartnomalar</span>
+          <h3 class="fw-bold text-dark mt-1 mb-0">{{ total_contracts }} ta</h3>
+          <div class="mt-2 text-primary" style="font-size: 0.8rem;">
+            <i class="fa-solid fa-users me-1"></i> {{ total_clients }} ta mijoz bazada
+          </div>
+        </div>
+        <div class="stat-icon green">
+          <i class="fa-solid fa-file-contract"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-muted fw-semibold" style="font-size: 0.85rem;">Kompaniya Savdo Hajmi</span>
+          <h3 class="fw-bold text-dark mt-1 mb-0">${{ total_revenue|format_currency }}</h3>
+          <div class="mt-2 text-success" style="font-size: 0.8rem;">
+            <i class="fa-solid fa-money-bill-wave me-1"></i> ${{ total_collected|format_currency }} qabul qilingan
+          </div>
+        </div>
+        <div class="stat-icon amber">
+          <i class="fa-solid fa-hand-holding-dollar"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-muted fw-semibold" style="font-size: 0.85rem;">Kutilayotgan Qoldiq</span>
+          <h3 class="fw-bold text-dark mt-1 mb-0">${{ total_remaining|format_currency }}</h3>
+          <div class="mt-2 text-secondary" style="font-size: 0.8rem;">
+            <i class="fa-solid fa-calendar-check me-1"></i> Bo‘lib to‘lash / Ipoteka
+          </div>
+        </div>
+        <div class="stat-icon purple">
+          <i class="fa-solid fa-piggy-bank"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Quick Actions Banner -->
+<div class="card-custom bg-white mb-4">
+  <div class="card-body p-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-2">
+        <i class="fa-solid fa-bolt text-warning fs-5"></i>
+        <span class="fw-bold text-dark">Tezkor amallar:</span>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('properties') }}" class="btn btn-sm btn-primary">
+          <i class="fa-solid fa-plus me-1"></i> Yangi mulk qo‘shish
+        </a>
+        <a href="{{ url_for('contracts') }}" class="btn btn-sm btn-success">
+          <i class="fa-solid fa-file-signature me-1"></i> Yangi shartnoma rasmiylashtirish
+        </a>
+        <a href="{{ url_for('payments') }}" class="btn btn-sm btn-info text-white">
+          <i class="fa-solid fa-cash-register me-1"></i> To‘lov qabul qilish
+        </a>
+        <a href="{{ url_for('clients') }}" class="btn btn-sm btn-outline-secondary">
+          <i class="fa-solid fa-user-plus me-1"></i> Mijoz qo‘shish
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+  <!-- Monthly Trend Chart -->
+  <div class="col-lg-8">
+    <div class="card-custom h-100">
+      <div class="card-header">
+        <div class="d-flex align-items-center gap-2">
+          <i class="fa-solid fa-chart-line text-primary"></i>
+          <span>Oylik Savdo Aylanmasi Dinamikasi ($)</span>
+        </div>
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">2026-yil statistikasi</span>
+      </div>
+      <div class="card-body">
+        <div style="height: 290px;">
+          <canvas id="monthlySalesChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Property Type Doughnut -->
+  <div class="col-lg-4">
+    <div class="card-custom h-100">
+      <div class="card-header">
+        <div class="d-flex align-items-center gap-2">
+          <i class="fa-solid fa-chart-pie text-secondary"></i>
+          <span>Mulk Turlari Bo‘yicha Taqsimot</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div style="height: 230px;" class="d-flex align-items-center justify-content-center">
+          <canvas id="propertyTypeChart"></canvas>
+        </div>
+        <div class="mt-3 pt-2 border-top text-center" style="font-size: 0.8rem;">
+          <span class="me-3"><span class="badge bg-success-subtle text-success">Sotuvda: {{ status_stats.available }}</span></span>
+          <span class="me-3"><span class="badge bg-warning-subtle text-warning">Band: {{ status_stats.reserved }}</span></span>
+          <span><span class="badge bg-danger-subtle text-danger">Sotilgan: {{ status_stats.sold }}</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Deals and Payments Row -->
+<div class="row g-4">
+  <!-- Recent Contracts -->
+  <div class="col-lg-7">
+    <div class="card-custom">
+      <div class="card-header">
+        <div class="d-flex align-items-center gap-2">
+          <i class="fa-solid fa-file-contract text-primary"></i>
+          <span>{% if is_agent %}Mening So‘nggi Shartnomalarim{% else %}So‘nggi Rasmiylashtirilgan Shartnomalar{% endif %}</span>
+        </div>
+        <a href="{{ url_for('contracts') }}" class="btn btn-sm btn-link text-decoration-none">Barchasi <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-custom">
+          <thead>
+            <tr>
+              <th>№ Shartnoma</th>
+              <th>Mulk obyekti</th>
+              <th>Xaridor</th>
+              <th>Summa ($)</th>
+              <th>Holati</th>
+              <th>Amallar</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in recent_contracts %}
+            <tr>
+              <td>
+                <span class="fw-bold text-primary">{{ c.contract_number }}</span>
+                <div class="text-muted" style="font-size: 0.75rem;">{{ c.contract_date|date_format }}</div>
+              </td>
+              <td>
+                <div class="fw-semibold text-truncate" style="max-width: 170px;" title="{{ c.property_title }}">{{ c.property_title }}</div>
+                <small class="text-muted">{{ c.property_code }}</small>
+              </td>
+              <td>{{ c.client_name }}</td>
+              <td class="fw-bold">${{ c.total_amount|format_currency }}</td>
+              <td>
+                {% if c.status == 'completed' %}
+                  <span class="badge badge-completed">To‘liq to‘langan</span>
+                {% elif c.status == 'active' %}
+                  <span class="badge badge-active">Faol</span>
+                {% else %}
+                  <span class="badge badge-cancelled">Bekor</span>
+                {% endif %}
+              </td>
+              <td>
+                <a href="{{ url_for('print_contract', contract_id=c.id) }}" class="btn btn-sm btn-outline-secondary" title="Shartnomani chop etish">
+                  <i class="fa-solid fa-print"></i>
+                </a>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="6" class="text-center text-muted py-3">Hozircha shartnomalar mavjud emas.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Payments -->
+  <div class="col-lg-5">
+    <div class="card-custom">
+      <div class="card-header">
+        <div class="d-flex align-items-center gap-2">
+          <i class="fa-solid fa-receipt text-success"></i>
+          <span>{% if is_agent %}Mening To‘lovlarim{% else %}So‘nggi To‘lovlar{% endif %}</span>
+        </div>
+        <a href="{{ url_for('payments') }}" class="btn btn-sm btn-link text-decoration-none">Barchasi <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-custom">
+          <thead>
+            <tr>
+              <th>Kvitansiya №</th>
+              <th>Xaridor / Sana</th>
+              <th>Summasi</th>
+              <th>Kvitansiya</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in recent_payments %}
+            <tr>
+              <td>
+                <span class="fw-bold text-dark">{{ p.receipt_number }}</span>
+                <div class="text-muted" style="font-size: 0.75rem;">{{ p.contract_number }}</div>
+              </td>
+              <td>
+                <div class="fw-semibold">{{ p.client_name }}</div>
+                <small class="text-muted">{{ p.payment_date|date_format }}</small>
+              </td>
+              <td>
+                <span class="text-success fw-bold">+${{ p.amount|format_currency }}</span>
+                <div class="text-muted" style="font-size: 0.72rem;">{{ p.payment_method|upper }}</div>
+              </td>
+              <td>
+                <a href="{{ url_for('print_receipt', pay_id=p.id) }}" class="btn btn-sm btn-outline-success">
+                  <i class="fa-solid fa-receipt"></i> Chek
+                </a>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" class="text-center text-muted py-3">To‘lovlar qayd etilmagan.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Monthly Sales Chart (100% live from SQLite DB)
+  const monthLabels = {{ chart_months|tojson }};
+  const salesData = {{ chart_sales|tojson }};
+  const collectedData = {{ chart_collected|tojson }};
+
+  const ctxMonthly = document.getElementById('monthlySalesChart').getContext('2d');
+  new Chart(ctxMonthly, {
+    type: 'bar',
+    data: {
+      labels: monthLabels.length > 0 ? monthLabels : ['Hozircha savdo yo‘q'],
+      datasets: [
+        {
+          label: 'Savdo hajmi ($)',
+          data: salesData.length > 0 ? salesData : [0],
+          backgroundColor: '#3b82f6',
+          borderRadius: 6,
+        },
+        {
+          label: 'Haqiqiy tushum ($)',
+          data: collectedData.length > 0 ? collectedData : [0],
+          backgroundColor: '#10b981',
+          borderRadius: 6,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'top' },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              return context.dataset.label + ': $' + context.raw.toLocaleString();
+            }
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: {
+            callback: function(value) { return '$' + (value >= 1000 ? (value / 1000) + 'k' : value); }
+          }
+        }
+      }
+    }
+  });
+
+  // Property Types Doughnut Chart
+  const ctxType = document.getElementById('propertyTypeChart').getContext('2d');
+  new Chart(ctxType, {
+    type: 'doughnut',
+    data: {
+      labels: [{% for t in type_stats %}'{{ t.name }}',{% endfor %}],
+      datasets: [{
+        data: [{% for t in type_stats %}{{ t.count }},{% endfor %}],
+        backgroundColor: ['#2563eb', '#10b981', '#f59e0b', '#8b5cf6'],
+        borderWidth: 2,
+        borderColor: '#ffffff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+      },
+      cutout: '65%'
+    }
+  });
+</script>
+{% endblock %}

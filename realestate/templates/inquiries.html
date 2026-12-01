@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Sayt Arizalari{% endblock %}
+{% block page_title %}Asosiy Web-Saytdan Kelgan Mijoz Arizalari{% endblock %}
+
+{% block content %}
+<div class="card-custom">
+  <div class="card-header">
+    <span><i class="fa-solid fa-inbox text-primary me-2"></i> Kiruvchi So‘rovlar Ro‘yxati</span>
+    <span class="badge bg-primary-subtle text-primary">{{ inquiries|length }} ta ariza</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-custom">
+      <thead>
+        <tr>
+          <th>№</th>
+          <th>Mijoz</th>
+          <th>Telefon</th>
+          <th>Obyekt / Xabar</th>
+          <th>Sana</th>
+          <th>Holati</th>
+          <th>Amal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in inquiries %}
+        <tr>
+          <td>#{{ item.id }}</td>
+          <td class="fw-semibold">{{ item.client_name }}</td>
+          <td>{{ item.phone }}</td>
+          <td>
+            {% if item.property_code %}
+            <div><span class="badge bg-light text-primary border">{{ item.property_code }}</span> {{ item.property_title }}</div>
+            {% endif %}
+            <small class="text-muted">{{ item.message or '-' }}</small>
+          </td>
+          <td><small class="text-muted">{{ item.created_at }}</small></td>
+          <td>
+            <form action="{{ url_for('update_inquiry_status', inq_id=item.id) }}" method="POST" class="d-flex gap-1">
+              <select name="status" class="form-select form-select-sm" onchange="this.form.submit()" style="width: 135px;">
+                <option value="new" {% if item.status == 'new' %}selected{% endif %}>Yangi</option>
+                <option value="contacted" {% if item.status == 'contacted' %}selected{% endif %}>Bog‘lanildi</option>
+                <option value="closed" {% if item.status == 'closed' %}selected{% endif %}>Yopilgan</option>
+              </select>
+            </form>
+          </td>
+          <td>
+            <form action="{{ url_for('inquiry_to_client', inq_id=item.id) }}" method="POST" class="d-inline">
+              <button type="submit" class="btn btn-sm btn-outline-success" title="Mijozlar bazasiga qo‘shish">
+                <i class="fa-solid fa-user-plus me-1"></i> Mijozga qo‘shish
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="text-center py-4 text-muted">Hozircha saytdan ariza kelib tushmagan.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

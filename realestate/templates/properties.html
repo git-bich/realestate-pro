@@ -1,0 +1,599 @@
+{% extends "base.html" %}
+
+{% block title %}Ko‘chmas Mulklar Katalogi{% endblock %}
+{% block page_title %}Ko‘chmas Mulk Obyektlari Hisobi va Katalogi{% endblock %}
+
+{% block content %}
+<!-- Top Action Bar & Multi-Parameter Filter Form -->
+<div class="card-custom mb-4">
+  <div class="card-body">
+    <form method="GET" action="{{ url_for('properties') }}" class="row g-2 align-items-center">
+      <div class="col-lg-3 col-md-6">
+        <div class="input-group input-group-sm">
+          <span class="input-group-text bg-light"><i class="fa-solid fa-magnifying-glass"></i></span>
+          <input type="text" name="search" class="form-control" placeholder="Nomi, manzil, kadastr, kod..." value="{{ filters.get('search', '') }}">
+        </div>
+      </div>
+
+      <div class="col-lg-2 col-md-3">
+        <select name="type_id" class="form-select form-select-sm">
+          <option value="">Barcha turlar</option>
+          {% for t in types %}
+          <option value="{{ t.id }}" {% if filters.get('type_id')|string == t.id|string %}selected{% endif %}>{{ t.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-lg-2 col-md-3">
+        <select name="district" class="form-select form-select-sm">
+          <option value="">Barcha tumanlar</option>
+          {% for d in districts %}
+          <option value="{{ d }}" {% if filters.get('district') == d %}selected{% endif %}>{{ d }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-lg-2 col-md-3">
+        <select name="status" class="form-select form-select-sm">
+          <option value="">Barcha statuslar</option>
+          <option value="available" {% if filters.get('status') == 'available' %}selected{% endif %}>Sotuvda (Erkin)</option>
+          <option value="reserved" {% if filters.get('status') == 'reserved' %}selected{% endif %}>Band qilingan</option>
+          <option value="sold" {% if filters.get('status') == 'sold' %}selected{% endif %}>Sotilgan</option>
+        </select>
+      </div>
+
+      <div class="col-lg-1 col-md-3">
+        <select name="rooms" class="form-select form-select-sm">
+          <option value="">Xona</option>
+          <option value="1" {% if filters.get('rooms') == '1' %}selected{% endif %}>1 xona</option>
+          <option value="2" {% if filters.get('rooms') == '2' %}selected{% endif %}>2 xona</option>
+          <option value="3" {% if filters.get('rooms') == '3' %}selected{% endif %}>3 xona</option>
+          <option value="4+" {% if filters.get('rooms') == '4+' %}selected{% endif %}>4+ xona</option>
+        </select>
+      </div>
+
+      <div class="col-lg-2 col-md-6">
+        <div class="input-group input-group-sm">
+          <input type="number" name="min_price" class="form-control" placeholder="Min $" value="{{ filters.get('min_price', '') }}">
+          <input type="number" name="max_price" class="form-control" placeholder="Max $" value="{{ filters.get('max_price', '') }}">
+        </div>
+      </div>
+
+      <div class="col-lg-2 col-md-4">
+        <div class="input-group input-group-sm">
+          <input type="number" step="1" name="min_area" class="form-control" placeholder="Min m²" value="{{ filters.get('min_area', '') }}">
+          <input type="number" step="1" name="max_area" class="form-control" placeholder="Max m²" value="{{ filters.get('max_area', '') }}">
+        </div>
+      </div>
+
+      <div class="col-lg-2 col-md-4">
+        <select name="sort" class="form-select form-select-sm">
+          <option value="newest" {% if filters.get('sort', 'newest') == 'newest' %}selected{% endif %}>Yangi qo‘shilganlar</option>
+          <option value="price_asc" {% if filters.get('sort') == 'price_asc' %}selected{% endif %}>Narxi: Arzondan qimmatga</option>
+          <option value="price_desc" {% if filters.get('sort') == 'price_desc' %}selected{% endif %}>Narxi: Qimmatdan arzonga</option>
+          <option value="area_desc" {% if filters.get('sort') == 'area_desc' %}selected{% endif %}>Maydoni: Kattadan kichikka</option>
+        </select>
+      </div>
+
+      <div class="col-lg-2 col-md-4 d-flex gap-1">
+        <button type="submit" class="btn btn-sm btn-primary flex-grow-1" title="Qidirish">
+          <i class="fa-solid fa-filter me-1"></i> Saralash
+        </button>
+        <a href="{{ url_for('properties') }}" class="btn btn-sm btn-outline-secondary" title="Filtrni tozalash">
+          <i class="fa-solid fa-rotate-left"></i>
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Header Controls: Count & Add Button -->
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <span class="text-muted fw-semibold">Topilgan obyektlar:</span>
+    <strong class="text-dark">{{ properties|length }} ta</strong>
+  </div>
+
+  <div class="d-flex align-items-center gap-2">
+    <!-- View Switcher -->
+    <div class="btn-group btn-group-sm me-2" role="group">
+      <button type="button" class="btn btn-outline-primary active" id="btnViewGrid" onclick="switchView('grid')">
+        <i class="fa-solid fa-grip"></i> Karta
+      </button>
+      <button type="button" class="btn btn-outline-primary" id="btnViewTable" onclick="switchView('table')">
+        <i class="fa-solid fa-list"></i> Jadval
+      </button>
+    </div>
+
+    <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#addPropertyModal">
+      <i class="fa-solid fa-plus me-1"></i> Yangi Mulk Qo‘shish
+    </button>
+  </div>
+</div>
+
+<!-- 1. GRID VIEW -->
+<div id="propertiesGrid" class="row g-4">
+  {% for p in properties %}
+  <div class="col-xl-3 col-lg-4 col-md-6">
+    <div class="property-card">
+      <div class="property-img-wrapper">
+        <img src="{{ p.image_url }}" alt="{{ p.title }}" onerror="this.src='https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=700&q=80'">
+        
+        <!-- Status Badge -->
+        {% if p.status == 'available' %}
+          <span class="property-badge badge-available">Sotuvda</span>
+        {% elif p.status == 'reserved' %}
+          <span class="property-badge badge-reserved">Band</span>
+        {% else %}
+          <span class="property-badge badge-sold">Sotilgan</span>
+        {% endif %}
+
+        <span class="property-code-tag">{{ p.code }}</span>
+      </div>
+
+      <div class="property-info">
+        <div class="d-flex align-items-center justify-content-between mb-1">
+          <span class="badge bg-light text-secondary border" style="font-size: 0.72rem;">
+            <i class="fa-solid {{ p.type_icon }} me-1 text-primary"></i> {{ p.type_name }}
+          </span>
+          <span class="text-muted" style="font-size: 0.75rem;"><i class="fa-solid fa-location-dot me-1"></i> {{ p.district }}</span>
+        </div>
+
+        <h6 class="fw-bold text-dark text-truncate mb-1" title="{{ p.title }}">{{ p.title }}</h6>
+        <p class="text-muted text-truncate mb-2" style="font-size: 0.8rem;" title="{{ p.address }}">{{ p.address }}</p>
+
+        <!-- Specs row -->
+        <div class="d-flex align-items-center justify-content-between py-2 border-top border-bottom text-muted mb-3" style="font-size: 0.82rem;">
+          <div><i class="fa-solid fa-bed me-1 text-primary"></i> <strong>{{ p.rooms }}</strong> xona</div>
+          <div><i class="fa-solid fa-vector-square me-1 text-success"></i> <strong>{{ p.area_sqm }}</strong> m²</div>
+          <div><i class="fa-solid fa-stairs me-1 text-warning"></i> <strong>{{ p.floor or '-' }}</strong>/{{ p.total_floors or '-' }} qavat</div>
+        </div>
+
+        <div class="mt-auto d-flex align-items-center justify-content-between">
+          <div>
+            <div class="prop-price">${{ p.price_usd|format_currency }}</div>
+            <div class="text-muted" style="font-size: 0.72rem;">~ {{ (p.price_usd * 12800)|format_currency }} so‘m</div>
+          </div>
+
+          <div class="btn-group btn-group-sm">
+            <button class="btn btn-light border text-primary" onclick="openDetailModal({{ p.id }})" title="Batafsil">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+            <button class="btn btn-light border text-warning" onclick='openEditModal({{ p|tojson }})' title="Tahrirlash">
+              <i class="fa-solid fa-pen-to-square"></i>
+            </button>
+            {% if session.user.role == 'admin' %}
+            <form action="{{ url_for('delete_property', prop_id=p.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Haqiqatdan ham ushbu mulkni o‘chirmoqchimisiz?');">
+              <button type="submit" class="btn btn-light border text-danger" title="O‘chirish (Faqat Admin)">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12 text-center py-5">
+    <i class="fa-solid fa-magnifying-glass fa-3x text-muted mb-3"></i>
+    <h5 class="text-dark">Hech qanday ko‘chmas mulk topilmadi</h5>
+    <p class="text-muted">Qidiruv filtrlarini o‘zgartirib qayta urinib ko‘ring.</p>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- 2. TABLE VIEW (Initially Hidden) -->
+<div id="propertiesTable" class="card-custom d-none">
+  <div class="table-responsive">
+    <table class="table table-custom">
+      <thead>
+        <tr>
+          <th>Kod</th>
+          <th>Rasm</th>
+          <th>Nomi va Turi</th>
+          <th>Tuman / Manzil</th>
+          <th>Parametrlar</th>
+          <th>Narxi ($)</th>
+          <th>Holati</th>
+          <th>Amallar</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in properties %}
+        <tr>
+          <td><strong class="text-primary">{{ p.code }}</strong></td>
+          <td>
+            <img src="{{ p.image_url }}" alt="" style="width: 48px; height: 38px; object-fit: cover; border-radius: 6px;">
+          </td>
+          <td>
+            <div class="fw-bold">{{ p.title }}</div>
+            <small class="text-muted">{{ p.type_name }}</small>
+          </td>
+          <td>
+            <div>{{ p.district }}</div>
+            <small class="text-muted text-truncate d-inline-block" style="max-width: 180px;">{{ p.address }}</small>
+          </td>
+          <td>
+            <span>{{ p.rooms }} xona • {{ p.area_sqm }} m²</span>
+            {% if p.floor %}<div class="text-muted" style="font-size: 0.75rem;">{{ p.floor }}/{{ p.total_floors }} qavat</div>{% endif %}
+          </td>
+          <td>
+            <strong class="text-primary">${{ p.price_usd|format_currency }}</strong>
+          </td>
+          <td>
+            {% if p.status == 'available' %}
+              <span class="badge badge-available">Sotuvda</span>
+            {% elif p.status == 'reserved' %}
+              <span class="badge badge-reserved">Band</span>
+            {% else %}
+              <span class="badge badge-sold">Sotilgan</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="btn-group btn-group-sm">
+              <button class="btn btn-outline-secondary" onclick="openDetailModal({{ p.id }})" title="Batafsil"><i class="fa-solid fa-eye"></i></button>
+              <button class="btn btn-outline-warning" onclick='openEditModal({{ p|tojson }})' title="Tahrirlash"><i class="fa-solid fa-pen"></i></button>
+              {% if session.user.role == 'admin' %}
+              <form action="{{ url_for('delete_property', prop_id=p.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Haqiqatdan ham ushbu mulkni o‘chirmoqchimisiz?');">
+                <button type="submit" class="btn btn-outline-danger" title="O‘chirish (Faqat Admin)"><i class="fa-solid fa-trash"></i></button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ADD PROPERTY MODAL -->
+<div class="modal fade" id="addPropertyModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form action="{{ url_for('add_property') }}" method="POST" enctype="multipart/form-data">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold"><i class="fa-solid fa-building me-2 text-primary"></i> Yangi Ko‘chmas Mulk Obyektini Qo‘shish</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Obyekt nomi / Qisqacha sarlavha *</label>
+              <input type="text" name="title" class="form-control" placeholder="Masalan: 3 xonali yangi kvartira, Yunusobod" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Mulk toifasi *</label>
+              <select name="type_id" class="form-select" required>
+                {% for t in types %}
+                <option value="{{ t.id }}">{{ t.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Shahar va Tuman *</label>
+              <select name="district" class="form-select" required>
+                <option value="Mirzo Ulug‘bek">Mirzo Ulug‘bek tumani</option>
+                <option value="Yunusobod">Yunusobod tumani</option>
+                <option value="Chilonzor">Chilonzor tumani</option>
+                <option value="Yakkasaroy">Yakkasaroy tumani</option>
+                <option value="Shayxontohur">Shayxontohur tumani</option>
+                <option value="Mirobod">Mirobod tumani</option>
+                <option value="Uchtepa">Uchtepa tumani</option>
+                <option value="Olmazor">Olmazor tumani</option>
+                <option value="Sergeli">Sergeli tumani</option>
+                <option value="Yashnobod">Yashnobod tumani</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Aniq manzili (Ko‘cha, uy, xonadon) *</label>
+              <input type="text" name="address" class="form-control" placeholder="Masalan: Amir Temur ko‘chasi, 45-uy" required>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Xonalar soni *</label>
+              <input type="number" name="rooms" class="form-control" value="2" min="0" required>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Umumiy maydon (m²) *</label>
+              <input type="number" step="0.1" name="area_sqm" class="form-control" value="65.0" required>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Qavati</label>
+              <input type="number" name="floor" class="form-control" placeholder="Nechanchi qavat">
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Jami qavatlar</label>
+              <input type="number" name="total_floors" class="form-control" placeholder="Binoning qavatliligi">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Narxi ($ USD) *</label>
+              <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input type="number" step="100" name="price_usd" class="form-control" placeholder="65000" required>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Kadastr raqami</label>
+              <input type="text" name="cadastre_number" class="form-control" placeholder="10:04:02:03:01:0000">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Foto-rasmlarni yuklash (Kompyuterdan)</label>
+              <input type="file" name="image_files" class="form-control" accept="image/*" multiple>
+              <small class="text-muted">Bir nechta rasm tanlash mumkin (PNG, JPG, WEBP).</small>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Yoki tashqi rasm havolasi (URL)</label>
+              <input type="url" name="image_url" class="form-control" placeholder="https://images.unsplash.com/...">
+              <small class="text-muted">Yuklanmasa, standart rasm qo‘yiladi.</small>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Batafsil tavsif va qulayliklar</label>
+              <textarea name="description" class="form-control" rows="3" placeholder="Ta’mir holati, yaqin atrofdagi maktab/metro, mebellari..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check me-1"></i> Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PROPERTY MODAL -->
+<div class="modal fade" id="editPropertyModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form id="editPropertyForm" method="POST" enctype="multipart/form-data">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold"><i class="fa-solid fa-pen-to-square me-2 text-warning"></i> Mulk Ma’lumotlarini Tahrirlash</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Obyekt nomi *</label>
+              <input type="text" id="edit_title" name="title" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Mulk toifasi *</label>
+              <select id="edit_type_id" name="type_id" class="form-select" required>
+                {% for t in types %}
+                <option value="{{ t.id }}">{{ t.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Tuman *</label>
+              <select id="edit_district" name="district" class="form-select" required>
+                <option value="Mirzo Ulug‘bek">Mirzo Ulug‘bek tumani</option>
+                <option value="Yunusobod">Yunusobod tumani</option>
+                <option value="Chilonzor">Chilonzor tumani</option>
+                <option value="Yakkasaroy">Yakkasaroy tumani</option>
+                <option value="Shayxontohur">Shayxontohur tumani</option>
+                <option value="Mirobod">Mirobod tumani</option>
+                <option value="Uchtepa">Uchtepa tumani</option>
+                <option value="Olmazor">Olmazor tumani</option>
+                <option value="Sergeli">Sergeli tumani</option>
+                <option value="Yashnobod">Yashnobod tumani</option>
+              </select>
+            </div>
+
+            <div class="col-md-5">
+              <label class="form-label fw-semibold">Manzil *</label>
+              <input type="text" id="edit_address" name="address" class="form-control" required>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Holati (Status) *</label>
+              <select id="edit_status" name="status" class="form-select" required>
+                <option value="available">Sotuvda (Erkin)</option>
+                <option value="reserved">Band qilingan</option>
+                <option value="sold">Sotilgan</option>
+              </select>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Xonalar soni</label>
+              <input type="number" id="edit_rooms" name="rooms" class="form-control" required>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Maydoni (m²)</label>
+              <input type="number" step="0.1" id="edit_area_sqm" name="area_sqm" class="form-control" required>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Qavati</label>
+              <input type="number" id="edit_floor" name="floor" class="form-control">
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Jami qavatlar</label>
+              <input type="number" id="edit_total_floors" name="total_floors" class="form-control">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Narxi ($ USD) *</label>
+              <input type="number" id="edit_price_usd" name="price_usd" class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Kadastr raqami</label>
+              <input type="text" id="edit_cadastre_number" name="cadastre_number" class="form-control">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Yangi foto-rasmlar biriktirish</label>
+              <input type="file" name="image_files" class="form-control" accept="image/*" multiple>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Foto-rasm havolasi (URL)</label>
+              <input type="url" id="edit_image_url" name="image_url" class="form-control">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Tavsif</label>
+              <textarea id="edit_description" name="description" class="form-control" rows="3"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+          <button type="submit" class="btn btn-warning"><i class="fa-solid fa-save me-1"></i> O‘zgarishlarni Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL PROPERTY MODAL -->
+<div class="modal fade" id="detailPropertyModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="detail_title">Ko‘chmas Mulk Tafsilotlari</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <img id="detail_image" src="" class="img-fluid rounded shadow-sm mb-2" style="height: 250px; width: 100%; object-fit: cover;">
+            <div id="detail_gallery" class="d-flex gap-2 flex-wrap"></div>
+          </div>
+          <div class="col-md-6">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge bg-primary fs-6" id="detail_code"></span>
+              <span id="detail_status_badge"></span>
+            </div>
+            <h4 class="text-primary fw-bold mb-1" id="detail_price"></h4>
+            <p class="text-muted mb-3" id="detail_address"></p>
+
+            <ul class="list-group list-group-flush mb-3" style="font-size: 0.9rem;">
+              <li class="list-group-item d-flex justify-content-between px-0">
+                <span class="text-muted">Mulk toifasi:</span> <strong id="detail_type"></strong>
+              </li>
+              <li class="list-group-item d-flex justify-content-between px-0">
+                <span class="text-muted">Xonalar soni:</span> <strong id="detail_rooms"></strong>
+              </li>
+              <li class="list-group-item d-flex justify-content-between px-0">
+                <span class="text-muted">Umumiy maydoni:</span> <strong id="detail_area"></strong>
+              </li>
+              <li class="list-group-item d-flex justify-content-between px-0">
+                <span class="text-muted">Qavat:</span> <strong id="detail_floors"></strong>
+              </li>
+              <li class="list-group-item d-flex justify-content-between px-0">
+                <span class="text-muted">Kadastr raqami:</span> <strong id="detail_cadastre"></strong>
+              </li>
+            </ul>
+          </div>
+          <div class="col-12 mt-2">
+            <h6 class="fw-bold">Batafsil ma’lumot:</h6>
+            <div class="p-3 bg-light rounded text-muted" id="detail_desc"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Yopish</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function switchView(mode) {
+    const grid = document.getElementById('propertiesGrid');
+    const table = document.getElementById('propertiesTable');
+    const btnGrid = document.getElementById('btnViewGrid');
+    const btnTable = document.getElementById('btnViewTable');
+
+    if (mode === 'grid') {
+      grid.classList.remove('d-none');
+      table.classList.add('d-none');
+      btnGrid.classList.add('active');
+      btnTable.classList.remove('active');
+    } else {
+      grid.classList.add('d-none');
+      table.classList.remove('d-none');
+      btnTable.classList.add('active');
+      btnGrid.classList.remove('active');
+    }
+  }
+
+  function openEditModal(prop) {
+    document.getElementById('editPropertyForm').action = "/properties/edit/" + prop.id;
+    document.getElementById('edit_title').value = prop.title;
+    document.getElementById('edit_type_id').value = prop.type_id;
+    document.getElementById('edit_district').value = prop.district;
+    document.getElementById('edit_address').value = prop.address;
+    document.getElementById('edit_status').value = prop.status;
+    document.getElementById('edit_rooms').value = prop.rooms;
+    document.getElementById('edit_area_sqm').value = prop.area_sqm;
+    document.getElementById('edit_floor').value = prop.floor || '';
+    document.getElementById('edit_total_floors').value = prop.total_floors || '';
+    document.getElementById('edit_price_usd').value = prop.price_usd;
+    document.getElementById('edit_cadastre_number').value = prop.cadastre_number || '';
+    document.getElementById('edit_image_url').value = prop.image_url || '';
+    document.getElementById('edit_description').value = prop.description || '';
+
+    const modal = new bootstrap.Modal(document.getElementById('editPropertyModal'));
+    modal.show();
+  }
+
+  function openDetailModal(propId) {
+    fetch('/api/properties/' + propId)
+      .then(res => res.json())
+      .then(prop => {
+        document.getElementById('detail_title').innerText = prop.title;
+        document.getElementById('detail_code').innerText = prop.code;
+        document.getElementById('detail_price').innerText = '$' + Number(prop.price_usd).toLocaleString();
+        document.getElementById('detail_address').innerText = prop.city + ', ' + prop.district + ', ' + prop.address;
+        document.getElementById('detail_type').innerText = prop.type_name;
+        document.getElementById('detail_rooms').innerText = prop.rooms + ' xona';
+        document.getElementById('detail_area').innerText = prop.area_sqm + ' m²';
+        document.getElementById('detail_floors').innerText = (prop.floor || '-') + ' / ' + (prop.total_floors || '-');
+        document.getElementById('detail_cadastre').innerText = prop.cadastre_number || "Kiritilmagan";
+        document.getElementById('detail_desc').innerText = prop.description || "Tavsif kiritilmagan.";
+        document.getElementById('detail_image').src = prop.image_url;
+
+        const gallery = document.getElementById('detail_gallery');
+        gallery.innerHTML = '';
+        if (prop.images && prop.images.length > 1) {
+          prop.images.forEach(imgUrl => {
+            const thumb = document.createElement('img');
+            thumb.src = imgUrl;
+            thumb.style.cssText = 'width: 60px; height: 46px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 2px solid #cbd5e1;';
+            thumb.onclick = () => { document.getElementById('detail_image').src = imgUrl; };
+            gallery.appendChild(thumb);
+          });
+        }
+
+        let badgeHtml = '';
+        if (prop.status === 'available') badgeHtml = '<span class="badge badge-available">Sotuvda (Erkin)</span>';
+        else if (prop.status === 'reserved') badgeHtml = '<span class="badge badge-reserved">Band qilingan</span>';
+        else badgeHtml = '<span class="badge badge-sold">Sotilgan</span>';
+        document.getElementById('detail_status_badge').innerHTML = badgeHtml;
+
+        const modal = new bootstrap.Modal(document.getElementById('detailPropertyModal'));
+        modal.show();
+      });
+  }
+</script>
+{% endblock %}

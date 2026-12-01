@@ -1,0 +1,7 @@
+# Caddy avtomatik SSL (Let's Encrypt) bilan domen ulash konfiguratsiyasi
+# "sizning-domeningiz.uz" o'rniga o'z domeningizni yozing
+
+sizning-domeningiz.uz, www.sizning-domeningiz.uz {
+    encode gzip
+    reverse_proxy 127.0.0.1:5000
+}

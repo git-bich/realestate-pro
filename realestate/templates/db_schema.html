@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+
+{% block title %}MB Arxitekturasi va ER Diagramma{% endblock %}
+{% block page_title %}Relyatsion Ma’lumotlar Bazasi Sxemasi va ER-Diagramma{% endblock %}
+
+{% block content %}
+<div class="card-custom mb-4">
+  <div class="card-body">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <h6 class="fw-bold mb-1">Relyatsion Ma’lumotlar Bazasi Modeli (SQLite 3NF)</h6>
+        <p class="text-muted mb-0" style="font-size: 0.85rem;">
+          Tizim 3-normal shakl (3NF) talablari asosida loyihalashtirilgan bo‘lib, relyatsion jadvallar, Primary Key (PK) va Foreign Key (FK) yaxlitlik munosabatlariga ega.
+        </p>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <form action="{{ url_for('admin_reset_database') }}" method="POST" onsubmit="return confirm('Haqiqatdan ham ma’lumotlar bazasini 0 holatiga keltirmoqchimisiz? Barcha kiritilgan shartnomalar va to‘lovlar tozalanadi.');">
+          <button type="submit" class="btn btn-sm btn-outline-danger">
+            <i class="fa-solid fa-trash-can me-1"></i> Bazani tozalash (0 dan boshlash)
+          </button>
+        </form>
+        <form action="{{ url_for('admin_seed_demo') }}" method="POST">
+          <button type="submit" class="btn btn-sm btn-outline-primary">
+            <i class="fa-solid fa-cloud-arrow-down me-1"></i> Namunaviy uylarni yuklash
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ER Diagram Visual Cards -->
+<div class="row g-3 mb-4">
+  <!-- Table: users -->
+  <div class="col-lg-3 col-md-6">
+    <div class="card-custom border-primary h-100 shadow-sm">
+      <div class="card-header bg-primary text-white py-2">
+        <strong style="font-size: 0.85rem;"><i class="fa-solid fa-users me-1"></i> users</strong>
+        <span class="badge bg-light text-primary">{{ tables.users.count }} yozuv</span>
+      </div>
+      <div class="p-2" style="font-size: 0.78rem;">
+        <div class="d-flex justify-content-between border-bottom py-1 text-primary fw-bold">
+          <span><i class="fa-solid fa-key text-warning me-1"></i> id</span> <span>INTEGER [PK]</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>username</span> <span>TEXT (UNIQUE)</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>password_hash</span> <span>TEXT</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>full_name</span> <span>TEXT</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>role</span> <span>TEXT (CHECK)</span>
+        </div>
+        <div class="d-flex justify-content-between py-1 text-muted">
+          <span>phone, email, created_at</span> <span>TEXT</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table: agents -->
+  <div class="col-lg-3 col-md-6">
+    <div class="card-custom border-primary h-100 shadow-sm">
+      <div class="card-header bg-primary text-white py-2">
+        <strong style="font-size: 0.85rem;"><i class="fa-solid fa-user-tie me-1"></i> agents</strong>
+        <span class="badge bg-light text-primary">{{ tables.agents.count }} yozuv</span>
+      </div>
+      <div class="p-2" style="font-size: 0.78rem;">
+        <div class="d-flex justify-content-between border-bottom py-1 text-primary fw-bold">
+          <span><i class="fa-solid fa-key text-warning me-1"></i> id</span> <span>INTEGER [PK]</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1 text-info-emphasis fw-semibold">
+          <span><i class="fa-solid fa-link me-1"></i> user_id</span> <span>INTEGER [FK users]</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>commission_rate</span> <span>REAL</span>
+        </div>
+        <div class="d-flex justify-content-between py-1 text-muted">
+          <span>hire_date, phone</span> <span>DATE / TEXT</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table: property_types -->
+  <div class="col-lg-3 col-md-6">
+    <div class="card-custom border-success h-100 shadow-sm">
+      <div class="card-header bg-success text-white py-2">
+        <strong style="font-size: 0.85rem;"><i class="fa-solid fa-layer-group me-1"></i> property_types</strong>
+        <span class="badge bg-light text-success">{{ tables.property_types.count }} yozuv</span>
+      </div>
+      <div class="p-2" style="font-size: 0.78rem;">
+        <div class="d-flex justify-content-between border-bottom py-1 text-success fw-bold">
+          <span><i class="fa-solid fa-key text-warning me-1"></i> id</span> <span>INTEGER [PK]</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>code</span> <span>TEXT (UNIQUE)</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>name</span> <span>TEXT</span>
+        </div>
+        <div class="d-flex justify-content-between py-1 text-muted">
+          <span>icon, description</span> <span>TEXT</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table: properties -->
+  <div class="col-lg-3 col-md-6">
+    <div class="card-custom border-success h-100 shadow-sm">
+      <div class="card-header bg-success text-white py-2">
+        <strong style="font-size: 0.85rem;"><i class="fa-solid fa-building me-1"></i> properties</strong>
+        <span class="badge bg-light text-success">{{ tables.properties.count }} yozuv</span>
+      </div>
+      <div class="p-2" style="font-size: 0.78rem;">
+        <div class="d-flex justify-content-between border-bottom py-1 text-success fw-bold">
+          <span><i class="fa-solid fa-key text-warning me-1"></i> id</span> <span>INTEGER [PK]</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>code</span> <span>TEXT (UNIQUE)</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1 text-info-emphasis fw-semibold">
+          <span><i class="fa-solid fa-link me-1"></i> type_id</span> <span>INTEGER [FK types]</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>title, address, district</span> <span>TEXT</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>rooms, area_sqm, floor</span> <span>INT / REAL</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>price_usd, price_uzs</span> <span>REAL</span>
+        </div>
+        <div class="d-flex justify-content-between py-1 text-muted">
+          <span>status, cadastre_no</span> <span>TEXT (CHECK)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table: clients -->
+  <div class="col-lg-3 col-md-6">
+    <div class="card-custom border-warning h-100 shadow-sm">
+      <div class="card-header bg-warning text-dark py-2">
+        <strong style="font-size: 0.85rem;"><i class="fa-solid fa-id-card me-1"></i> clients</strong>
+        <span class="badge bg-light text-dark">{{ tables.clients.count }} yozuv</span>
+      </div>
+      <div class="p-2" style="font-size: 0.78rem;">
+        <div class="d-flex justify-content-between border-bottom py-1 text-dark fw-bold">
+          <span><i class="fa-solid fa-key text-warning me-1"></i> id</span> <span>INTEGER [PK]</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>full_name</span> <span>TEXT</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>phone, email</span> <span>TEXT</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>passport_serial, pinfl</span> <span>TEXT</span>
+        </div>
+        <div class="d-flex justify-content-between py-1 text-muted">
+          <span>address, client_type</span> <span>TEXT (CHECK)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table: contracts -->
+  <div class="col-lg-3 col-md-6">
+    <div class="card-custom border-danger h-100 shadow-sm">
+      <div class="card-header bg-danger text-white py-2">
+        <strong style="font-size: 0.85rem;"><i class="fa-solid fa-file-contract me-1"></i> contracts</strong>
+        <span class="badge bg-light text-danger">{{ tables.contracts.count }} yozuv</span>
+      </div>
+      <div class="p-2" style="font-size: 0.78rem;">
+        <div class="d-flex justify-content-between border-bottom py-1 text-danger fw-bold">
+          <span><i class="fa-solid fa-key text-warning me-1"></i> id</span> <span>INTEGER [PK]</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>contract_number</span> <span>TEXT (UNIQUE)</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1 text-info-emphasis fw-semibold">
+          <span><i class="fa-solid fa-link me-1"></i> property_id</span> <span>INTEGER [FK props]</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1 text-info-emphasis fw-semibold">
+          <span><i class="fa-solid fa-link me-1"></i> client_id</span> <span>INTEGER [FK clients]</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1 text-info-emphasis fw-semibold">
+          <span><i class="fa-solid fa-link me-1"></i> agent_id</span> <span>INTEGER [FK agents]</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>total_amount, rem_amount</span> <span>REAL</span>
+        </div>
+        <div class="d-flex justify-content-between py-1 text-muted">
+          <span>payment_type, status</span> <span>TEXT (CHECK)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table: payments -->
+  <div class="col-lg-3 col-md-6">
+    <div class="card-custom border-info h-100 shadow-sm">
+      <div class="card-header bg-info text-white py-2">
+        <strong style="font-size: 0.85rem;"><i class="fa-solid fa-receipt me-1"></i> payments</strong>
+        <span class="badge bg-light text-info">{{ tables.payments.count }} yozuv</span>
+      </div>
+      <div class="p-2" style="font-size: 0.78rem;">
+        <div class="d-flex justify-content-between border-bottom py-1 text-info-emphasis fw-bold">
+          <span><i class="fa-solid fa-key text-warning me-1"></i> id</span> <span>INTEGER [PK]</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>receipt_number</span> <span>TEXT (UNIQUE)</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1 text-info-emphasis fw-semibold">
+          <span><i class="fa-solid fa-link me-1"></i> contract_id</span> <span>INTEGER [FK contr.]</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>payment_date</span> <span>DATE</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>amount</span> <span>REAL</span>
+        </div>
+        <div class="d-flex justify-content-between py-1 text-muted">
+          <span>payment_method, notes</span> <span>TEXT (CHECK)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table: property_images -->
+  <div class="col-lg-3 col-md-6">
+    <div class="card-custom border-success h-100 shadow-sm">
+      <div class="card-header bg-success text-white py-2">
+        <strong style="font-size: 0.85rem;"><i class="fa-solid fa-images me-1"></i> property_images</strong>
+        <span class="badge bg-light text-success">{{ tables.property_images.count }} yozuv</span>
+      </div>
+      <div class="p-2" style="font-size: 0.78rem;">
+        <div class="d-flex justify-content-between border-bottom py-1 text-success fw-bold">
+          <span><i class="fa-solid fa-key text-warning me-1"></i> id</span> <span>INTEGER [PK]</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1 text-info-emphasis fw-semibold">
+          <span><i class="fa-solid fa-link me-1"></i> property_id</span> <span>INTEGER [FK props]</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>image_url</span> <span>TEXT</span>
+        </div>
+        <div class="d-flex justify-content-between py-1 text-muted">
+          <span>is_primary, created_at</span> <span>INT / TIME</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table: inquiries -->
+  <div class="col-lg-3 col-md-6">
+    <div class="card-custom border-primary h-100 shadow-sm">
+      <div class="card-header bg-primary text-white py-2">
+        <strong style="font-size: 0.85rem;"><i class="fa-solid fa-inbox me-1"></i> inquiries</strong>
+        <span class="badge bg-light text-primary">{{ tables.inquiries.count }} yozuv</span>
+      </div>
+      <div class="p-2" style="font-size: 0.78rem;">
+        <div class="d-flex justify-content-between border-bottom py-1 text-primary fw-bold">
+          <span><i class="fa-solid fa-key text-warning me-1"></i> id</span> <span>INTEGER [PK]</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>client_name, phone</span> <span>TEXT</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1 text-info-emphasis fw-semibold">
+          <span><i class="fa-solid fa-link me-1"></i> property_id</span> <span>INTEGER [FK props]</span>
+        </div>
+        <div class="d-flex justify-content-between py-1 text-muted">
+          <span>message, status</span> <span>TEXT (CHECK)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table: audit_logs -->
+  <div class="col-lg-3 col-md-6">
+    <div class="card-custom border-secondary h-100 shadow-sm">
+      <div class="card-header bg-secondary text-white py-2">
+        <strong style="font-size: 0.85rem;"><i class="fa-solid fa-shield-halved me-1"></i> audit_logs</strong>
+        <span class="badge bg-light text-secondary">{{ tables.audit_logs.count }} yozuv</span>
+      </div>
+      <div class="p-2" style="font-size: 0.78rem;">
+        <div class="d-flex justify-content-between border-bottom py-1 text-dark fw-bold">
+          <span><i class="fa-solid fa-key text-warning me-1"></i> id</span> <span>INTEGER [PK]</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>action</span> <span>TEXT</span>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>entity_name, entity_id</span> <span>TEXT / INT</span>
+        </div>
+        <div class="d-flex justify-content-between py-1 text-muted">
+          <span>details, timestamp</span> <span>TEXT / TIME</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Audit Log Live View -->
+<div class="card-custom">
+  <div class="card-header">
+    <div class="d-flex align-items-center gap-2">
+      <i class="fa-solid fa-clock-rotate-left text-primary"></i>
+      <span>So‘nggi Tizim Harakatlari Jurnali (Audit Logs)</span>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-custom">
+      <thead>
+        <tr>
+          <th>№</th>
+          <th>Amal turi</th>
+          <th>Jadval (Entity)</th>
+          <th>Tafsilotlar</th>
+          <th>Vaqti</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td><span class="text-muted">{{ log.id }}</span></td>
+          <td><span class="badge bg-light text-primary border">{{ log.action }}</span></td>
+          <td><code>{{ log.entity_name }}</code></td>
+          <td>{{ log.details }}</td>
+          <td><small class="text-muted">{{ log.timestamp }}</small></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

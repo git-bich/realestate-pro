@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}Mijozlar Bazasi (CRM){% endblock %}
+{% block page_title %}Mijozlar (Xaridor va Mulk Egalari) Bazasi{% endblock %}
+
+{% block content %}
+<div class="card-custom mb-4">
+  <div class="card-body">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <form method="GET" action="{{ url_for('clients') }}" class="d-flex align-items-center gap-2" style="max-width: 450px; flex: 1;">
+        <div class="input-group input-group-sm">
+          <span class="input-group-text bg-light"><i class="fa-solid fa-magnifying-glass"></i></span>
+          <input type="text" name="search" class="form-control" placeholder="F.I.Sh., telefon, pasport yoki JSHSHIR bo‘yicha..." value="{{ search }}">
+          <button type="submit" class="btn btn-primary">Qidirish</button>
+          {% if search %}
+          <a href="{{ url_for('clients') }}" class="btn btn-outline-secondary"><i class="fa-solid fa-xmark"></i></a>
+          {% endif %}
+        </div>
+      </form>
+
+      <div class="d-flex align-items-center gap-3">
+        <span class="text-muted" style="font-size: 0.85rem;">Jami mijozlar: <strong class="text-dark">{{ clients|length }} nafar</strong></span>
+        <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#addClientModal">
+          <i class="fa-solid fa-user-plus me-1"></i> Yangi Mijoz Qo‘shish
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Clients Table -->
+<div class="card-custom">
+  <div class="table-responsive">
+    <table class="table table-custom">
+      <thead>
+        <tr>
+          <th>№</th>
+          <th>F.I.Sh. va Turi</th>
+          <th>Aloqa vositalari</th>
+          <th>Pasport / JSHSHIR</th>
+          <th>Manzili</th>
+          <th>Bitimlar</th>
+          <th>Jami Xaridi</th>
+          <th>Amallar</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in clients %}
+        <tr>
+          <td><span class="text-muted fw-bold">{{ loop.index }}</span></td>
+          <td>
+            <div class="fw-bold text-dark">{{ c.full_name }}</div>
+            {% if c.client_type == 'buyer' %}
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.72rem;">Xaridor</span>
+            {% elif c.client_type == 'investor' %}
+              <span class="badge bg-warning-subtle text-warning border border-warning-subtle" style="font-size: 0.72rem;">Investor</span>
+            {% else %}
+              <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle" style="font-size: 0.72rem;">Mulk egasi</span>
+            {% endif %}
+          </td>
+          <td>
+            <div><i class="fa-solid fa-phone text-muted me-1" style="font-size: 0.75rem;"></i> {{ c.phone }}</div>
+            {% if c.email %}
+            <small class="text-muted"><i class="fa-solid fa-envelope text-muted me-1" style="font-size: 0.75rem;"></i> {{ c.email }}</small>
+            {% endif %}
+          </td>
+          <td>
+            <div><strong>{{ c.passport_serial or '-' }}</strong></div>
+            <small class="text-muted font-monospace">{{ c.pinfl or '-' }}</small>
+          </td>
+          <td>
+            <div class="text-truncate" style="max-width: 180px;" title="{{ c.address }}">{{ c.address or '-' }}</div>
+          </td>
+          <td>
+            <span class="badge bg-light text-dark border">{{ c.contracts_count }} ta shartnoma</span>
+          </td>
+          <td>
+            <strong class="text-success">${{ c.total_spent|format_currency }}</strong>
+          </td>
+          <td>
+            <div class="btn-group btn-group-sm">
+              <button class="btn btn-outline-warning" onclick='openEditClientModal({{ c|tojson }})' title="Tahrirlash">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              {% if session.user.role == 'admin' %}
+              <form action="{{ url_for('delete_client', client_id=c.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Mijozni o‘chirishni tasdiqlaysizmi?');">
+                <button type="submit" class="btn btn-outline-danger" title="O‘chirish (Faqat Admin)">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="text-center py-4 text-muted">Mijozlar topilmadi.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ADD CLIENT MODAL -->
+<div class="modal fade" id="addClientModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form action="{{ url_for('add_client') }}" method="POST">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-plus me-2 text-success"></i> Yangi Mijoz Qo‘shish</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-semibold">To‘liq F.I.Sh. *</label>
+              <input type="text" name="full_name" class="form-control" placeholder="Karimov Botir Shavkatovich" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Telefon raqami *</label>
+              <input type="text" name="phone" class="form-control" placeholder="+998 90 123-45-67" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Mijoz toifasi</label>
+              <select name="client_type" class="form-select">
+                <option value="buyer">Xaridor</option>
+                <option value="investor">Investor</option>
+                <option value="seller">Mulk egasi (Sotuvchi)</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Pasport seriya va raqami</label>
+              <input type="text" name="passport_serial" class="form-control" placeholder="AA 1234567">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">JSHSHIR (PINFL - 14 raqam)</label>
+              <input type="text" name="pinfl" class="form-control" placeholder="31204951234567" maxlength="14">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Elektron pochta (Email)</label>
+              <input type="email" name="email" class="form-control" placeholder="mijoz@pochta.uz">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Yashash manzili</label>
+              <input type="text" name="address" class="form-control" placeholder="Toshkent sh., Yunusobod tumani...">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Qo‘shimcha izoh / talablar</label>
+              <textarea name="notes" class="form-control" rows="2" placeholder="Xarid istaklari, qiziqqan obyektlari..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+          <button type="submit" class="btn btn-success"><i class="fa-solid fa-check me-1"></i> Qo‘shish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT CLIENT MODAL -->
+<div class="modal fade" id="editClientModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="editClientForm" method="POST">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-pen me-2 text-warning"></i> Mijoz Ma’lumotlarini Tahrirlash</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-semibold">To‘liq F.I.Sh. *</label>
+              <input type="text" id="edit_client_name" name="full_name" class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Telefon raqami *</label>
+              <input type="text" id="edit_client_phone" name="phone" class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Mijoz toifasi</label>
+              <select id="edit_client_type" name="client_type" class="form-select">
+                <option value="buyer">Xaridor</option>
+                <option value="investor">Investor</option>
+                <option value="seller">Mulk egasi (Sotuvchi)</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Pasport seriya</label>
+              <input type="text" id="edit_client_passport" name="passport_serial" class="form-control">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">JSHSHIR (PINFL)</label>
+              <input type="text" id="edit_client_pinfl" name="pinfl" class="form-control" maxlength="14">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Elektron pochta</label>
+              <input type="email" id="edit_client_email" name="email" class="form-control">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Manzili</label>
+              <input type="text" id="edit_client_address" name="address" class="form-control">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Izoh</label>
+              <textarea id="edit_client_notes" name="notes" class="form-control" rows="2"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+          <button type="submit" class="btn btn-warning"><i class="fa-solid fa-save me-1"></i> Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function openEditClientModal(client) {
+    document.getElementById('editClientForm').action = "/clients/edit/" + client.id;
+    document.getElementById('edit_client_name').value = client.full_name;
+    document.getElementById('edit_client_phone').value = client.phone;
+    document.getElementById('edit_client_type').value = client.client_type;
+    document.getElementById('edit_client_passport').value = client.passport_serial || '';
+    document.getElementById('edit_client_pinfl').value = client.pinfl || '';
+    document.getElementById('edit_client_email').value = client.email || '';
+    document.getElementById('edit_client_address').value = client.address || '';
+    document.getElementById('edit_client_notes').value = client.notes || '';
+
+    const modal = new bootstrap.Modal(document.getElementById('editClientModal'));
+    modal.show();
+  }
+</script>
+{% endblock %}
